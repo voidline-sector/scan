@@ -50,7 +50,8 @@ Then open `http://localhost:8080`.
 
 Everything is one HTML file, deliberately. The picture is hand-rolled canvas —
 no framework, no charting library, nothing between the page and the paint. The
-only external resource is the webfont.
+only thing outside it is the webfont, in `fonts/`, served from the same place
+as the page: opening the scan contacts nothing else.
 
 Sectors are declared in a data file rather than in code, so adding one is an
 edit rather than a change.
@@ -69,3 +70,7 @@ This repository is public so the page can be served from it and so the
 reasoning behind it can be read. That is not a grant: no permission is given
 to copy, modify or redistribute the code, the copy, or the Voidline name and
 setting. If you want to do something with it, ask.
+
+The fonts in `fonts/` are not ours and are not covered by the above: JetBrains
+Mono and Martian Mono are each under the SIL Open Font License 1.1, with the
+licence beside the font.

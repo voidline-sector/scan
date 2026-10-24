@@ -39,8 +39,11 @@ DIVERGENCES, no shell-compat doctrine. Conventional commit format is kept
 - No dependencies. No build step. No framework. Hand-rolled canvas.
 - The whole page is one HTML file. Keep it that way until there is a real
   reason not to — every byte here sits in front of a redirect.
-- Fonts are the one external resource (Google Fonts). Everything else ships
-  inline.
+- **Nothing is fetched from another host.** The fonts are the one thing not
+  inline: two files in `fonts/` with their licences, served from this origin
+  like the page. They were Google Fonts once, and the desktop app opens this
+  page at every launch, so every start of the app told Google. Never add a
+  font service, a CDN script or any other third-party request back.
 
 ## THE DOCTRINE — do not re-litigate these
 

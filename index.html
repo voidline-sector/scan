@@ -93,10 +93,18 @@
 <title>Voidline · Sector Scan</title>
 <meta name="description" content="A passive scan of the Voidline sectors that announce themselves.">
 <meta name="color-scheme" content="dark">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Martian+Mono:wght@400;600;800&display=swap">
 <style>
+/* THE LETTERING IS SERVED FROM HERE, AND NOTHING ON THIS PAGE COMES FROM
+   ANOTHER HOST. The desktop app opens this page at every launch, so a font
+   fetched from a third party was a third party told every time anyone
+   started Voidline. These are the very files that service handed out (the
+   same bytes, from the fontsource 5.3.0 packages) with its own latin
+   unicode-range, so the page draws exactly as it did and a character
+   outside the range still falls through to the next family. Each face is
+   one variable file, which is how every weight in use comes from a single
+   download. Licences are beside the files in fonts/. */
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Martian Mono";font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/martian-mono-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   --ground:#000503;
   --cyan:#4ee8d4;
