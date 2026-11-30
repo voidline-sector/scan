@@ -35,6 +35,12 @@ lives. Typing a bare designation into the corridor field assumes the house
 convention (`R-77` → `r77.voidline.gg`); anything else is reached by typing
 its full hostname, which is taken exactly as given.
 
+If you were sent a link to a sector (an invitation from someone already
+inside, usually), paste the whole link into the same field: it goes exactly
+where the link says. This is how an invitation is used in the desktop app,
+which has no address bar. With `LOCK` set, only the sector is remembered,
+never the link.
+
 ## Running it locally
 
 No build step, no dependencies. Serve the directory over HTTP — a `file://`

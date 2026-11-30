@@ -112,8 +112,83 @@ frame, the emissions clip and `05 · OUTER RIM` hangs off the side.
 
 **No roster.** §04 opens by rejecting a member list with status indicators as a
 roll call, and a permanent list of sectors is that one level up. One readout
-strip names what the pointer found, near-empty at rest. A three-row **key** is
-fine — a legend names the *kinds* and never the sectors.
+strip names what the pointer found, and at rest carries the instrument's hint
+(or the first sentence, where its corner has no room; below). A key naming the
+*kinds* of mark would still be allowed, since it never names a sector, but the
+three-row legend was REMOVED on 2026-11-29: the readout names a contact's kind
+the moment the pointer finds it, so the legend explained something the
+instrument already says, and its corner went to the first sentence.
+
+**No creed in the nameplate (removed 2026-11-29).** The header used to carry
+`PASSIVE · SECTORS ANNOUNCE THEMSELVES · RING IS DECLARED, NOT MEASURED, NOT
+RANK`. The doctrine it stated is unchanged and is kept by how the page behaves
+(nothing is searched, a ring is a field in the data file); the sentence did
+nothing for a stranger, was cut off at ordinary laptop widths and hidden below
+a 1144px bar. Do not put it back as decoration, and do not fill the bar's
+middle with the first sentence: it is one line that disappears on small
+windows and the two sentences do not fit it.
+
+## The first sentence
+
+The desktop app opens here at every launch, so for someone who has never
+heard of Voidline this page IS the first run, and the instrument is written
+entirely in the sector's own vocabulary. So the page carries two plain lines:
+what Voidline is, and how anyone gets in (a key, usually from someone already
+inside). How to use a link somebody sent is said separately, under the
+corridor field, where the link goes (`Sent a link? Paste it here.`).
+
+- **It is not a tutorial.** §07's no-tutorial rule is about arriving *in a
+  sector*, and nobody on the scan is in one. It names no sector, so it is not
+  a roster either.
+- **It lives in the bottom-left corner, where the legend was, and stays there
+  while things are selected.** It was in the readout at rest first (phase 1),
+  which put it at the very bottom and hid it the moment anything was
+  selected, so you had to know to click empty space to read it again.
+- **THE CORNER IS ONLY AS BIG AS THE PICTURE LEAVES IT, AND `fitAbout()`
+  MEASURES IT.** On a short wide window ring 05 reaches to within ~200px of
+  that corner, and a contact orbiting under a paragraph is the "no clickable
+  pixel" bug wearing words. So it tries the block wide and short (up to
+  520px, about three lines), then narrow and tall (wholly left of the rim, at
+  least 240px wide, never climbing into the corridor field), against ring 05
+  plus a label's 14px at the home view. When neither clears, `.about-tight`
+  moves the sentence into the readout at rest. Measured 2026-11-29: wide at
+  1920×1080, 1440×900, 1366×768 and the desktop app's default 1280×800;
+  narrow at 1280×680, 1100×800 and 1000×1200; the readout at 1000×800 and
+  901×700. Re-run it when the corner's block or the picture's geometry
+  changes.
+- **Below the breakpoint the readout carries it**, since there are no corners
+  and the readout's fixed height costs the picture nothing. Its 11px fit was
+  measured from 320px to 900px.
+- **One string, two places.** `ABOUT_WHAT` / `ABOUT_HOW` fill both the corner
+  and the readout, so they cannot drift apart.
+- **Sentence case, the only running text on the page that is not in
+  capitals,** on purpose: it is not the instrument talking. The corridor's
+  invitation line follows the same rule for the same reason.
+- **The words are the public drafts', not written here** (the pitch's opening
+  line and the store listing's first line, kept in the private repo). Change
+  them there first.
+- **No link to `voidline.gg` yet.** That page still dresses as one sector and
+  explains nothing, so a link would be a dead end with an arrow on it. It
+  joins the corner when that page says what Voidline is.
+
+## Select, then tune
+
+A click SELECTS and a second click on the same contact (or TUNE) ROUTES. The
+two steps stay: on a touch screen there is no hover, so the first tap has to
+mean "which one", and a route's beat is not a cancellable timer, so a
+one-click tune would turn every stray click into leaving.
+
+**THE SECOND STEP IS SAID WHERE THE POINTER IS.** People clicked once, saw
+almost nothing change, and stopped: hover already drew the ring and filled
+the readout, TUNE included, so the click added only four faint breathing
+arcs. Since 2026-11-29 a held commissioned contact gets a `[ TUNE ▶ ]` button
+beside it on the map (`placeCue()`), in the sector's own colour, 30px right
+of the mark (clear of the brackets and the label), flipped to the left near
+the canvas edge, hidden during a route and for anything that cannot be tuned.
+It is a real button, so a keyboard and a screen reader reach it. The
+readout's TUNE answers the click too: quiet (`.pre`) on hover, lit with one
+ring of light (`.armed`) when the selection lands, without re-rendering the
+row (the settle would replay over facts already read).
 
 ## The glitch treatment
 
@@ -204,9 +279,54 @@ matters:
 2. **Never take the address from the URL.** Typed input only — no query
    parameter, no prefill, no deep link. A `?go=` would turn this into an open
    redirect anyone could hand out in a link.
-3. **Two accepted shapes.** A bare designation resolves to a sector host on the
-   Voidline domain; a full hostname is taken as typed, because a sovereign
-   sector may live anywhere (§02-IV).
+3. **Three accepted shapes.** A bare designation resolves to a sector host on
+   the Voidline domain; a full hostname is taken as typed, because a sovereign
+   sector may live anywhere (§02-IV); and a full `https://` link goes exactly
+   where it says, path and fragment and all.
+
+**THE LINK IS FOR THE INVITATION.** Someone brought in by somebody already
+inside is handed a link (`https://<sector>/enter#invite=…`), and the sector's
+door reads the fragment on arrival. In a browser it simply opens; the desktop
+app has no address bar, so before this shape an invitation could not be used
+in the app at all. It is allowed because the three rules above still hold: it
+is typed or pasted, never taken from the URL; it is checked against nothing;
+and a link to this page under any path is refused like `uplink`. The rules
+that keep it narrow:
+
+- **Taken exactly as given.** It is parsed BEFORE anything is lowercased (an
+  invitation's token is case-sensitive, and the other two shapes lowercase
+  everything), and what is navigated to is the very URL the browser parsed,
+  so the string checked is the string followed. `assign()`, like every
+  deliberate route.
+- **`https:` only, on the default port, to a name** (never an address
+  literal, never credentials). Anything that opens with a scheme is a link
+  or nothing, so `javascript:`, `data:` and the rest are refused there. The
+  one exception is development: while the page is itself served from
+  `localhost`/`127.0.0.1`, a link to a sector on this machine may be `http`,
+  on any port.
+- **NEVER STORED.** A link with uses left on it is a capability handed to one
+  person. LOCK keeps the host it pointed at and nothing else; the link lives
+  in the route's memory for the length of the trip, and the field is emptied
+  once the navigation is asked for, because this document can come back out
+  of the back/forward cache with the field as it was. A link that does not
+  answer stays in the field, so a typo can be fixed.
+- **The readout names the host, never the path or the fragment.** The probe
+  asks the host's front door, never the link.
+- **The self-check compares `host`, port included**: on the deployed page
+  that is the hostname; in development it lets a sector on another port of
+  this machine be somewhere else.
+
+The placeholder names two shapes (`DESIGNATION OR LINK`) because all three
+clipped mid-word at the corner's width; a host still works when typed.
+
+**The note under the field says where an invitation goes**: `Sent a link?
+Paste it here.` in the plain voice (sentence case, 11px), then the
+instrument's `NOT SEARCHABLE · THE SECTOR ANSWERS OR NOTHING DOES` at `.1em`
+so the clause fits the field's 330px on one line. `TYPED ONLY` was dropped
+from it (2026-11-29): beside "paste it here" it reads as a contradiction to a
+stranger, and the rule it named (an address never comes from the URL) is the
+page's to keep, not the visitor's to know. Below 620px the note still hides
+at rest, since a phone opens a link where it was sent.
 
 ## The forward
 
@@ -251,6 +371,14 @@ sector (that half lives in the application repo). Neither is sufficient alone.
 
 The remembered sector is stored on this page's own origin, so it is per-device
 and outside any sector's reach.
+
+**WHAT IS STORED IS AN ORIGIN, NEVER A LINK.** `voidline.scan.sector` holds a
+bare hostname, and the head script re-validates it as one and forwards to its
+front door. Its one other branch is development: on a page served from a
+loopback name, a stored `localhost:<port>` (or `127.0.0.1:<port>`) forwards
+over plain `http`. That branch cannot fire on the deployed page, whose
+hostname is not a loopback name, and nothing on the deployed page can store
+such a value, because the corridor field refuses `http` there.
 
 ## The dive
 
@@ -322,9 +450,10 @@ by anyone with this page's source and a string, and a ray aimed at a sealed
 sector crosses empty rings, which is the same picture as a ray aimed at
 nothing.
 
-**A full hostname yields no bearing at all**, and the page says so. Bearing
-is derived from the *name*; a host is a location. Hashing whatever is in the
-box would point somewhere that means nothing by the scan's own convention.
+**A full hostname yields no bearing at all**, nor does a link, and the page
+says so. Bearing is derived from the *name*; a host is a location. Hashing
+whatever is in the box would point somewhere that means nothing by the
+scan's own convention.
 
 **DERIVED, NOT OBSERVED, and the word is load-bearing.** The readout says
 `OBSERVED` of a contact, and that number is the hashed bearing plus however
@@ -390,8 +519,10 @@ to the browser layout, so a browser renders exactly what it always did.
   the variables are the whole interface. Nor
   `(display-mode: window-controls-overlay)`: it does not match in every host
   that publishes the variables.
-- **The creed's drop point is a container query on the bar**, not a media
-  query, because the controls take width the viewport still counts.
+- **The bar no longer has a middle item or a container query** (the creed
+  that used them was removed). Anything added to the bar's middle must still
+  drop on the BAR's width, not the viewport's, because the controls take width
+  the viewport still counts.
 - **Anything interactive added to the header needs `app-region: no-drag`**,
   or the drag region swallows its clicks.
 

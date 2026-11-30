@@ -37,7 +37,16 @@
    resolves to this page; stored, it would make the scan forward to the scan
    forever. The corridor field refuses it at the door and this refuses it
    again here, because the one that has to hold is the one on the path that
-   runs before anything else can intervene. */
+   runs before anything else can intervene.
+
+   WHAT IS STORED IS AN ORIGIN, NEVER A LINK. A pasted invitation carries a
+   path and a secret in its fragment; LOCK keeps only where it pointed, and
+   this forwards to that place's front door. The second branch is the one
+   development exception: a page served from this machine may remember a
+   sector on this machine, over plain http, port and all. It cannot fire on
+   the deployed page, whose hostname is not a loopback name, and nothing on
+   the deployed page can store such a value, because the corridor field
+   refuses http there. */
 (function () {
   try {
     if (/(^|[?&])scan(=|&|$)/.test(location.search)) return;
@@ -48,6 +57,10 @@
     if (h && h !== location.hostname && h.length < 254 &&
         /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h)) {
       location.replace("https://" + h + "/");
+    } else if (h && h !== location.host &&
+               /^(localhost|127\.0\.0\.1)$/.test(location.hostname) &&
+               /^(localhost|127\.0\.0\.1):[0-9]{1,5}$/.test(h)) {
+      location.replace("http://" + h + "/");
     }
   } catch (e) { /* no storage (private mode, blocked): show the scan */ }
 })();
@@ -135,7 +148,7 @@
 body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mono);-webkit-font-smoothing:antialiased}
 .frame{height:100svh;min-height:660px;display:flex;flex-direction:column;background:var(--ground);position:relative}
 
-.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--cyan-lo);flex:0 0 auto;container-type:inline-size}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--cyan-lo);flex:0 0 auto}
 /* THE BAR IS THE TITLE BAR WHEN A HOST DRAWS WINDOW CONTROLS OVER THE PAGE.
    A desktop host using Window Controls Overlay paints its own buttons over
    one end of the top band and publishes what is left of the band as the
@@ -166,21 +179,6 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    page, and it is allowed to be the largest type in the bar. */
 .mark{font-family:var(--stencil);font-weight:800;font-size:14px;letter-spacing:.18em;color:var(--cyan);white-space:nowrap}
 .mark .sep{color:var(--txt-3);margin:0 .5em}
-/* The creed takes the middle, which is the space the bar had going spare,
-   and it is the flexible one so the two ends keep their own widths. It is
-   dropped rather than wrapped where it will not fit — a nameplate that grew
-   a second row would push the stage down at exactly the widths with least
-   height to give.
-
-   BASIS ZERO, so it never decides where the bar wraps. At auto the whole
-   sentence counted toward the line, and a bar with room for a shortened
-   creed broke onto two rows instead — for 7px above the point where the
-   creed returns, and for 90px while PROJECTING widened the clock — which
-   grew the bar and re-laid the stage, in the second case under the control
-   that had just been pressed.
-   It still takes all the room there is, so where the sentence fits nothing
-   has moved. */
-.creed{flex:1 1 0px;min-width:0;text-align:center;font-size:9.5px;letter-spacing:.17em;color:var(--txt-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .meta{font-size:11px;letter-spacing:.14em;color:var(--txt-2);font-variant-numeric:tabular-nums}
 .live{font-size:11px;letter-spacing:.14em;color:var(--cyan);display:flex;align-items:center;gap:6px}
@@ -194,7 +192,21 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    picture then draws in one coordinate space while the pointer resolves in
    another. A plain div has no intrinsic anything, so it takes the space and
    the canvas simply fills it. */
-.viz-wrap{display:block;width:100%;height:100%}
+.viz-wrap{position:relative;display:block;width:100%;height:100%}
+/* THE TUNE CUE. "Hover says this one, held says again to go" was carried by
+   four faint breathing arcs, and people clicked once, saw almost nothing
+   change, and stopped — the readout had already shown [ TUNE ] on hover, so
+   the click changed nothing there either. So the held contact gets the word,
+   beside it, as a real button (a keyboard and a screen reader reach it), in
+   the sector's own colour because it acts on that sector. Placed by
+   placeCue() every frame it is shown: to the right of the mark, flipped to
+   the left near the edge, clear of the label above and the brackets around.
+   Only for a commissioned contact, never during a route. */
+.tune-cue{position:absolute;left:0;top:0;font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:5px 9px;white-space:nowrap;
+          background:var(--ground);border:1px solid rgba(var(--cue-rgb,192,202,198),.6);color:rgba(var(--cue-rgb,192,202,198),.95);cursor:pointer;transition:background .16s}
+.tune-cue:hover,.tune-cue:focus-visible{background:rgba(var(--cue-rgb,192,202,198),.16);outline:none}
+.tune-cue.in{animation:cueIn .22s ease-out}
+@keyframes cueIn{from{opacity:0}to{opacity:1}}
 /* touch-action:none hands every gesture on the canvas to the page instead of
    to the browser's own scroll and pinch. It is what lets one finger pan and
    two zoom the instrument rather than the document. */
@@ -258,7 +270,28 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    stage, and the groups become real boxes in the stage's own flow on a
    narrow one. */
 .stage-head,.stage-foot{display:contents}
-.key{position:absolute;left:38px;bottom:26px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+/* THE FIRST SENTENCE TAKES THE BOTTOM-LEFT CORNER, where the legend was. The
+   legend named the three kinds of mark, and the readout already names a
+   contact's kind the moment the pointer finds it, so the corner was spent
+   explaining something the instrument says anyway. The sentence was in the
+   readout at rest before this, which hid it the moment anything was
+   selected; here it stays.
+
+   THE CORNER IS ONLY AS BIG AS THE PICTURE LEAVES IT, and that is measured,
+   not set: on a short wide window ring 05 reaches down to within ~200px of
+   this corner, and a contact orbiting under a paragraph is the "no clickable
+   pixel" bug wearing words. fitAbout() in the script tries it wide and short,
+   then narrow and tall, and when neither clears the rim it moves the
+   sentence back into the readout at rest (`.about-tight`). Below the
+   breakpoint the corners stop being corners and the readout carries it
+   too, so the picture never pays height for it.
+
+   No pointer events: a drag that starts on the text still pans the map. */
+.about{position:absolute;left:38px;bottom:26px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.about p{margin:0;font-size:12px;letter-spacing:.02em;line-height:1.5}
+.about .ab-what{color:var(--txt)}
+.about .ab-how{color:var(--txt-2)}
+.frame.about-tight .about{display:none}
 /* THE CORRIDOR ADDRESS TAKES THE TOP-LEFT CORNER. At the foot of the page it
    was the last thing anyone found, under a readout that is 96px of nothing
    at rest — and it is the only route into a sector the scan cannot show, so
@@ -268,28 +301,32 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 .corridor{position:absolute;top:26px;left:38px;width:min(330px,38%);display:flex;flex-direction:column;gap:7px}
 .cor-row{display:flex;gap:8px;align-items:stretch}
 /* THE FURNITURE STEPS BACK WHILE THE PAGE IS ROUTING. With no overlay left
-   to hold the eye, the dive is the whole event, and a legend and a pair of
-   segmented controls are not part of it — nobody watching their sector be
-   resolved should be reading a key. Dimmed rather than hidden, because
+   to hold the eye, the dive is the whole event, and a paragraph and a pair
+   of segmented controls are not part of it — nobody watching their sector
+   be resolved should be reading about Voidline. Dimmed rather than hidden, because
    .stage-foot is in the stage's own flow below the breakpoint and removing
    it there would resize the canvas mid-dive. */
-.key,.ctl,.corridor{transition:opacity .35s ease}
-.stage.routing .key,.stage.routing .ctl,.stage.routing .corridor{opacity:.10}
-.key-row{display:flex;align-items:center;gap:10px;font-size:9.5px;letter-spacing:.16em;color:var(--txt-2)}
-.key-sw{width:26px;display:flex;align-items:center;gap:3px;flex:0 0 auto}
-/* THREE PIPS IN THREE HUES, and none of them a sector's. The invariant a
-   reader must take away is "each sector has its own colour", not "this
-   colour means live" — a single swatch would teach the wrong one. */
-.pip{width:5px;height:5px;border-radius:50%}
-.p1{background:#ff9a3c}.p2{background:#8fd0ff}.p3{background:#7de8a8}
-.key-hollow{width:7px;height:7px;border-radius:50%;border:1px solid rgba(192,202,198,0.5)}
-.key-faint{width:5px;height:5px;border-radius:50%;background:rgba(192,202,198,0.20)}
-
+.about,.ctl,.corridor{transition:opacity .35s ease}
+.stage.routing .about,.stage.routing .ctl,.stage.routing .corridor{opacity:.10}
 /* FIXED height — the readout must never resize the stage. A growing readout
    shrinks the canvas, which re-lays the whole map out from under the pointer
    that caused it. Facts run on a single non-wrapping line. */
 .readout{flex:0 0 auto;border-top:1px solid var(--cyan-lo);padding:13px 18px;height:96px;display:flex;align-items:center;gap:20px;background:var(--ground);overflow:hidden}
-.ro-idle{font-size:10.5px;letter-spacing:.17em;color:var(--txt-2)}
+/* AT REST: the instrument's own hint — or, where the corner has no room for
+   it (below the breakpoint, or `.about-tight`), the first sentence. Both are
+   in the row; the layout shows one. The hint is the row's original voice
+   and size. */
+.ro-idle{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;max-height:100%;overflow:hidden}
+.ro-first,.ro-first-2{display:none;margin:0;font-size:12px;letter-spacing:.02em;line-height:1.45}
+.ro-first{color:var(--txt)}
+.ro-first-2{color:var(--txt-2)}
+.ro-hint{font-size:10.5px;letter-spacing:.17em;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame.about-tight .ro-hint{display:none}
+.frame.about-tight .ro-first,.frame.about-tight .ro-first-2{display:block}
+/* MEASURED, NOT GUESSED: the opening line needs ~944px of viewport to sit
+   on one line at 12px, and below that the two sentences take four lines at
+   11px, which is what fits the row at its narrowest wide layout, 701px. */
+@media (max-width:960px){.ro-first,.ro-first-2{font-size:11px}}
 /* CENTRED, NOT BASELINED. On a baseline the 26px designation hangs off the
    FIRST line of the facts, so the moment the facts wrapped to two lines the
    name rode up out of line with the button beside it. Centred, the name, the
@@ -322,6 +359,13 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 .tune{font-family:var(--mono);font-size:11px;letter-spacing:.18em;padding:10px 20px;background:none;border:1px solid var(--cyan-frame);color:var(--cyan);cursor:pointer;transition:background .16s}
 .tune:hover,.tune:focus-visible{background:var(--cyan-lo);outline:none}
 .tune[disabled]{border-color:var(--silence-hair);color:var(--txt-3);cursor:default}
+/* HOVER PREVIEWS, A CLICK ARMS. On hover the readout shows what a click
+   would offer, quieter; the click lights it with one ring of light, so the
+   readout answers the click too. */
+.tune.pre{border-color:var(--silence-hair);color:var(--txt-2)}
+.tune.pre:hover,.tune.pre:focus-visible{border-color:var(--cyan-frame);color:var(--cyan)}
+.tune.armed{background:var(--cyan-lo);animation:armed .7s ease-out}
+@keyframes armed{from{box-shadow:0 0 0 0 rgba(78,232,212,.55)}to{box-shadow:0 0 0 10px rgba(78,232,212,0)}}
 /* A ROUTE'S ACTION SLOT IS THE STATE, in the place the button was, so the
    row does not jump when it changes. Lit rather than greyed out: nothing is
    broken, something is happening. */
@@ -358,6 +402,12 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 .cor-go{font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:8px 13px;background:none;border:1px solid var(--silence-hair);color:var(--txt-2);cursor:pointer;white-space:nowrap;transition:color .16s,border-color .16s}
 .cor-go:hover,.cor-go:focus-visible{color:var(--cyan);border-color:var(--cyan-frame);outline:none}
 .cor-note{font-size:9px;letter-spacing:.14em;color:var(--txt-3);line-height:1.6}
+/* The invitation's line is the plain voice (sentence case, text tier 2, the
+   first sentence's size), not the instrument's small print. */
+.cor-invite{font-size:11px;letter-spacing:.02em;color:var(--txt-2)}
+/* One clause, one line: at the note's .14em it measured 340px against the
+   field's 330, and broke before its last word. */
+.cor-rule{letter-spacing:.1em}
 /* When it is carrying an answer it is not decoration, so it shows at every
    width — including the ones that hide the standing note. */
 .cor-note.say{color:var(--cyan);display:block}
@@ -385,7 +435,7 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 .keep-btn.arm,.keep-btn.arm:hover,.keep-btn.arm:focus-visible{color:var(--red);border-color:var(--red)}
 
 /* The canvas holds itself still in script; this is the one animation CSS owns. */
-@media (prefers-reduced-motion: reduce){.live i{animation:none}}
+@media (prefers-reduced-motion: reduce){.live i,.tune.armed,.tune-cue.in{animation:none}}
 
 /* BELOW THE BREAKPOINT THE CORNERS STOP BEING CORNERS. On a wide stage each
    of the four sits further from the centre than anything the picture draws;
@@ -436,26 +486,23 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
      buttons and the note all start on one edge instead of stepping. */
   .ctl-lock{flex:0 0 auto;align-items:flex-start}
   .ctl-lock .ctl-note{text-align:left}
-  .key{position:static;align-self:flex-start;bottom:auto;left:auto}
+  /* NO CORNER, SO THE FIRST SENTENCE IS IN THE READOUT AT REST, which costs
+     the picture no height; the hint gives it the row. */
+  .about{display:none}
+  .ro-hint{display:none}
+  .ro-first,.ro-first-2{display:block}
   /* The projection and the magnification share a row: two rows of segmented
      buttons is most of a phone's spare height. */
   .ctl-view{align-self:flex-start;flex-direction:row-reverse;align-items:center}
   .view-mag.on{display:none}
   .reset{padding:7px 9px;letter-spacing:.1em}
-  /* A tighter legend. It is three lines of explanation under a picture that
-     wants the height more than the explanation does. */
-  .key{gap:6px}
-  .key-row{font-size:9px;letter-spacing:.14em}
 }
-/* THE FOOT KEEPS ITS TWO CORNERS WHILE THERE IS WIDTH FOR THEM. Stacking the
-   projection above the legend is a phone arrangement, and it was arriving at
-   900px on screens with room to spare for both. Legend left, controls right,
-   on one line — which is the wide layout's bottom edge, flattened rather
-   than abandoned. */
+/* THE FOOT KEEPS ITS CORNER WHILE THERE IS WIDTH FOR IT: the projection on
+   the right, where the wide layout puts it, rather than at the phone's left
+   margin. */
 @media (min-width:620px) and (max-width:900px){
-  .stage-foot{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:16px}
-  .key{order:1}
-  .ctl-view{order:2;align-self:flex-end}
+  .stage-foot{flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:16px}
+  .ctl-view{align-self:flex-end}
   /* The standing note is the first thing to go when the row gets tight: it
      restates what the lock's own two words already say. */
   .ctl-lock .ctl-note{display:block}
@@ -465,13 +512,6 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    and whose current state is lit — it is the one line here that is spending
    a row to repeat something already on screen. */
 @media (max-width:620px){.ctl-lock .ctl-note{display:none}}
-/* The creed is the first thing to go: it is the only text on the page that
-   says something the rest of the page also says by behaving. ASKED OF THE
-   BAR, NOT THE VIEWPORT, because a host's window controls take width the
-   viewport still counts — 1144 is what the bar has at a 1180 viewport once
-   its own padding is out, so a browser drops it exactly where it always
-   did. */
-@container (max-width:1144px){.creed{display:none}}
 @media (max-width:620px){.cor-note:not(.say){display:none}}
 /* CENTRED BEFORE IT CAN WRAP, NOT AFTER. At 560 the mark also shrinks, so
    the band just above that threshold was the one width where the bar was
@@ -509,12 +549,10 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
   .ro-desig{grid-column:2;grid-row:1;font-size:20px}
   .ro-facts{grid-column:1/-1;grid-row:2}
   .ro-idle{grid-column:1/-1}
+  /* The first sentence fits the phone's fixed row at 11px, not by growing
+     the row. */
+  .ro-first,.ro-first-2{font-size:11px;letter-spacing:.01em}
 }
-/* THE LEGEND IS THE FIRST FURNITURE TO GO on a short screen, and it can:
-   it names the three KINDS, and all three are on the stage above it wearing
-   the difference the words describe. The corridor field cannot go, because
-   nothing else on the page does its job. */
-@media (max-height:720px) and (max-width:900px){.key{display:none}}
 </style>
 </head>
 <body>
@@ -522,14 +560,6 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 <div class="frame">
   <header class="bar">
     <div class="mark">VOIDLINE SYSTEMS<span class="sep">//</span>SECTOR SCAN</div>
-    <!-- THE TWO THINGS THE INSTRUMENT HAS TO SAY ABOUT ITSELF, and both are
-         doctrine rather than decoration: the scan is passive because sectors
-         announce themselves (§05), and the ring is a claim rather than a
-         measurement or a rank (§02-IV). They used to sit over the stage's
-         top-left corner, which is now the corridor field's; in the nameplate
-         they read as the instrument declaring what it is, which is what they
-         were always for. -->
-    <div class="creed">PASSIVE &middot; SECTORS ANNOUNCE THEMSELVES &middot; RING IS DECLARED, NOT MEASURED, NOT RANK</div>
     <div class="bar-right">
       <span class="meta" id="clock">--:--:--</span>
       <span class="live"><i></i><span id="statusWord">LISTENING</span></span>
@@ -555,28 +585,36 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
          split is by what the control is FOR. What you do before looking —
          type an address, decide what the next visit does — sits above the
          picture. What you do to the picture you are looking at — the
-         projection, the magnification — sits below it, with the legend that
-         explains what is in it last of all. Stacking every control under the
+         projection, the magnification — sits below it, with the first
+         sentence, which explains what the page is for, opposite. Stacking every control under the
          canvas put the address field, which is the only way into a sector the
          scan cannot show, at the bottom of a phone screen. -->
     <div class="stage-head">
 
     <!-- NOT A <form>. A form would put the typed address in the URL on
          submit, which is the one thing this field must never do. Enter is
-         handled on the input instead. -->
+         handled on the input instead.
+
+         THE PLACEHOLDER NAMES TWO OF THE THREE SHAPES, on purpose: all three
+         clipped mid-word at the corner's width. A host is the rarer shape
+         (a sector off the Voidline domain) and still works when typed; a
+         link is what a stranger holding an invitation has. -->
     <div class="corridor">
       <label class="cor-lab" for="corridorInput">CORRIDOR ADDRESS</label>
       <div class="cor-row">
-        <input class="cor-in" id="corridorInput" type="text" inputmode="url" maxlength="253"
+        <input class="cor-in" id="corridorInput" type="text" inputmode="url" maxlength="2048"
                autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
-               placeholder="DESIGNATION OR HOST" aria-describedby="corridorNote">
+               placeholder="DESIGNATION OR LINK" aria-describedby="corridorNote">
         <button class="cor-go" id="corridorGo" type="button">[ RESOLVE ]</button>
       </div>
-      <!-- BROKEN WHERE IT MEANS TO BREAK. Left to wrap on width it split
-           "THE SECTOR ANSWERS / OR NOTHING DOES" — a clause cut in half, and
-           the half left hanging was the one that carries the rule. Two lines
-           by hand: what the field is, then what it will and will not do. -->
-      <span class="cor-note" id="corridorNote">TYPED ONLY &middot; NOT SEARCHABLE<br>THE SECTOR ANSWERS OR NOTHING DOES</span>
+      <!-- THE INVITATION'S DOOR IS SAID WHERE THE INVITATION GOES, in the
+           plain voice, because the person holding one is the person who does
+           not speak the instrument's yet. The second line is the
+           instrument's: the field is not a search. TYPED ONLY was dropped
+           from it because beside "paste it here" it reads as a contradiction
+           to a stranger; the rule it named (an address never comes from the
+           URL) is the page's to keep, not the visitor's to know. -->
+      <span class="cor-note" id="corridorNote"><span class="cor-invite">Sent a link? Paste it here.</span><br><span class="cor-rule">NOT SEARCHABLE &middot; THE SECTOR ANSWERS OR NOTHING DOES</span></span>
     </div>
 
     <div class="ctl ctl-lock">
@@ -589,7 +627,10 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
     </div>
     </div>
 
-    <div class="viz-wrap"><canvas id="viz"></canvas></div>
+    <!-- THE TUNE CUE rides beside the held contact (placeCue in the script):
+         the second half of "select, then tune" said where the pointer
+         already is, as a real button. -->
+    <div class="viz-wrap"><canvas id="viz"></canvas><button class="tune-cue" id="tuneCue" type="button" hidden>[ TUNE &#9654; ]</button></div>
     <span class="corner c-tl"></span><span class="corner c-tr"></span>
     <span class="corner c-bl"></span><span class="corner c-br"></span>
 
@@ -606,14 +647,9 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
       </div>
     </div>
 
-    <div class="key">
-      <div class="key-row">
-        <span class="key-sw"><span class="pip p1"></span><span class="pip p2"></span><span class="pip p3"></span></span>
-        COMMISSIONED &middot; EACH SECTOR ITS OWN COLOUR &middot; TUNABLE
-      </div>
-      <div class="key-row"><span class="key-sw"><span class="key-hollow"></span></span>PROVISIONED &middot; HOLLOW, UNNAMED</div>
-      <div class="key-row"><span class="key-sw"><span class="key-faint"></span></span>UNRESOLVED RETURN &middot; FAINT, UNPLACED</div>
-    </div>
+    <!-- THE FIRST SENTENCE. Filled from ABOUT in the script, the one place
+         the words live, so this corner and the readout cannot disagree. -->
+    <div class="about" id="about"></div>
     </div>
   </main>
 
@@ -820,7 +856,7 @@ function resize(){
   W=w;H=h;
   cv.width=Math.round(W*d);cv.height=Math.round(H*d);
   ctx.setTransform(d,0,0,d,0,0);
-  BASE=Math.min(W,H)*baseFrac();clampPan();repaintIfStill();
+  BASE=Math.min(W,H)*baseFrac();clampPan();fitAbout();repaintIfStill();
 }
 function cx(){return W/2+ox;}
 function cy(){return H/2+oy;}
@@ -1498,6 +1534,7 @@ function draw(now){
      and a RESET VIEW left showing over an un-zoomed map is a control that
      lies about what it would do. */
   paintView();
+  placeCue();
 }
 
 /* Under reduced motion the city holds still — but PROJECT is an explicit
@@ -1510,13 +1547,15 @@ function loop(now){
 }
 function startLoop(){if(!rafOn){rafOn=true;requestAnimationFrame(loop);}}
 function repaintIfStill(){if(REDUCED&&rate===1){requestAnimationFrame(draw);}}
-/* THE WEBFONT MOVES THE FURNITURE. When it lands, the key and the stage tag
-   re-wrap, which changes the canvas's box — so this has to RE-MEASURE and not
-   merely repaint. Repainting alone left the model describing a canvas one
-   line taller than the one on screen, and the pointer resolved against the
-   wrong centre. (Held still, it is also the frame that gets drawn in the
-   fallback font, so the repaint is wanted either way.) */
-if(document.fonts&&document.fonts.ready){document.fonts.ready.then(resize);}
+/* THE WEBFONT MOVES THE FURNITURE. When it lands, the controls in the stage's
+   own flow re-wrap, which changes the canvas's box — so this has to RE-MEASURE
+   and not merely repaint. Repainting alone left the model describing a canvas
+   one line taller than the one on screen, and the pointer resolved against
+   the wrong centre. (Held still, it is also the frame that gets drawn in the
+   fallback font, so the repaint is wanted either way.) The first sentence
+   re-wraps WITHOUT moving the box, so its corner is refitted on its own, and
+   the cue is re-measured. */
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){resize();fitAbout();cueFor=null;});}
 
 /* A POINTER RESOLVES AGAINST THE MODEL, NOT AGAINST THE PAINT — nearest
    centre wins, and NOTHING resolves beyond SNAP. The radius is not optional:
@@ -1585,6 +1624,38 @@ cv.addEventListener("click",function(e){
   selected=c;hover=c;                          /* empty space clears both */
   paintReadout();repaintIfStill();
 });
+/* ── THE TUNE CUE ────────────────────────────────────────────────────────
+   The held contact's second step, said beside it as a real button (see the
+   stylesheet for why). Shown for a commissioned contact while it is held and
+   nothing is routing; follows the mark every frame it is drawn, and writes
+   the transform only when the rounded position moved. Right of the mark, 30px
+   out so it clears the breathing brackets (radius 25) and the label above;
+   flipped to the left when it would run off the canvas. */
+var cue=document.getElementById("tuneCue"),cueFor=null,cueW=0,cueH=0,cueX=null,cueY=null;
+function hideCue(){if(!cue.hidden){cue.hidden=true;}cueFor=null;cueX=cueY=null;}
+function placeCue(){
+  var c=selected;
+  if(!c||c.state!=="commissioned"||route||(cam&&cam.kind!=="home")||!(c.sx>-500)){hideCue();return;}
+  if(cueFor!==c){
+    cue.style.setProperty("--cue-rgb",(c.rgb||[192,202,198]).join(","));
+    cue.setAttribute("aria-label","Tune to "+c.desig);
+    var fresh=cue.hidden;
+    cue.hidden=false;cueW=cue.offsetWidth;cueH=cue.offsetHeight;
+    if(fresh&&!REDUCED){cue.classList.remove("in");void cue.offsetWidth;cue.classList.add("in");}
+    cueFor=c;cueX=cueY=null;
+  }
+  var x=c.sx+30;
+  if(x+cueW>W-6){x=c.sx-30-cueW;}
+  var y=Math.max(4,Math.min(H-cueH-4,c.sy-cueH/2));
+  x=Math.round(x);y=Math.round(y);
+  if(x!==cueX||y!==cueY){cueX=x;cueY=y;cue.style.transform="translate("+x+"px,"+y+"px)";}
+}
+cue.addEventListener("click",function(){
+  var c=cueFor;
+  if(!c||route){return;}
+  selected=c;hideCue();
+  beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);
+});
 function refuse(){
   var b=readout.querySelector(".tune");
   if(!b){return;}
@@ -1615,7 +1686,7 @@ vizObserver.observe(cv);
 window.addEventListener("resize",function(){resize();requestAnimationFrame(resize);});
 resize();
 
-var readout=document.getElementById("readout"),shownContact;
+var readout=document.getElementById("readout"),shownContact,shownHeld=false;
 
 /* ── READOUT SETTLE ──────────────────────────────────────────
    The second fault the scan keeps, and the only one that touches type —
@@ -1682,6 +1753,71 @@ function render(html){readout.innerHTML=html;armSettle();}
    ran underneath it and were lost. First in the flow it is where the eye
    already is when the readout changes, and the facts get the rest. */
 function ACT(btn){return '<div class="ro-act">'+btn+'</div>';}
+/* ── THE FIRST SENTENCE ─────────────────────────────────────────────────
+   The rest of this page is an instrument, written in the sector's own
+   vocabulary for somebody who already speaks it, and the desktop app opens
+   here at every launch, so for a stranger this IS the first run. These two
+   lines are the one place the network speaks plainly to somebody who has
+   never heard of it: what Voidline is, and how anyone gets in. It is not a
+   tutorial (§07's rule is about arriving in a sector, and nobody on the scan
+   is in one), and it is not a roster: it names no sector. How to use a link
+   somebody sent is said under the corridor field, where the link goes.
+
+   IT LIVES IN THE BOTTOM-LEFT CORNER, where it stays while things are
+   selected, and falls back to the readout at rest only where the corner has
+   no room (below the breakpoint, or fitAbout() below). ONE STRING, TWO
+   PLACES, so they cannot drift apart.
+
+   SENTENCE CASE, deliberately the only running text on the page that is not
+   set in capitals: it is not the instrument talking. The words are the public
+   drafts' (the pitch's opening line and the listing's first line), not
+   written here, so change them there first.
+
+   NO LINK TO voidline.gg YET. That page still dresses as one sector and
+   explains nothing, so a link would be a dead end with an arrow on it. It
+   joins the corner when that page says what Voidline is. */
+var ABOUT_WHAT="Voidline is voice, video and chat for a group that would rather have its own place than a seat on someone else&rsquo;s platform.",
+    ABOUT_HOW="You need a key to a sector, usually from someone already inside.";
+var aboutEl=document.getElementById("about"),frameEl=document.querySelector(".frame"),
+    corridorEl=document.querySelector(".corridor");
+aboutEl.innerHTML='<p class="ab-what">'+ABOUT_WHAT+'</p><p class="ab-how">'+ABOUT_HOW+'</p>';
+var IDLE_ROW='<div class="ro-idle">'
+  +'<p class="ro-first">'+ABOUT_WHAT+'</p>'
+  +'<p class="ro-first-2">'+ABOUT_HOW+'</p>'
+  +'<span class="ro-hint">NO CONTACT RESOLVED &nbsp;&middot;&nbsp; POINT TO RESOLVE &nbsp;&middot;&nbsp; SELECT TO TUNE</span>'
+  +'</div>';
+/* DOES THE SENTENCE FIT ITS CORNER WITHOUT COVERING THE CITY? Measured at the
+   home view (centre of the canvas, ×1), because that is the picture a
+   stranger arrives to; a zoom moves everything under every corner anyway.
+   The clearance is ring 05 plus a mark's label, so no orbiting contact ever
+   passes under the words; the faint unresolved returns beyond it may.
+
+   Wide and short first (it reads best on two or three long lines), then
+   narrow and tall, sitting wholly left of the rim, as long as it stays a
+   readable column and does not climb into the corridor field. Neither, and
+   the sentence goes to the readout at rest. Called when the canvas box
+   changes and when the webfont lands (which re-wraps the text without
+   moving the box). */
+var ABOUT_LEFT=38,ABOUT_BOTTOM=26,ABOUT_MAX_W=520,ABOUT_MIN_W=240;
+function fitAbout(){
+  if(!aboutEl){return;}                        /* a resize before this ran */
+  if(mqNarrow.matches||!W||!H){frameEl.classList.remove("about-tight");return;}
+  frameEl.classList.remove("about-tight");
+  var clear=RINGS[4].r*Math.min(W,H)*BASE_WIDE+14,hx=W/2,hy=H/2;
+  var corBottom=corridorEl.offsetTop+corridorEl.offsetHeight+16;
+  function fits(w){
+    aboutEl.style.width=w+"px";
+    var h=aboutEl.offsetHeight,top=H-ABOUT_BOTTOM-h,right=ABOUT_LEFT+w;
+    if(top<corBottom){return false;}
+    var px=Math.max(ABOUT_LEFT,Math.min(hx,right)),py=Math.max(top,Math.min(hy,H-ABOUT_BOTTOM));
+    return Math.hypot(px-hx,py-hy)>=clear;
+  }
+  if(fits(Math.min(ABOUT_MAX_W,Math.round(W*0.42)))){return;}
+  var narrow=Math.floor(hx-clear-ABOUT_LEFT);
+  if(narrow>=ABOUT_MIN_W&&fits(Math.min(narrow,ABOUT_MAX_W))){return;}
+  frameEl.classList.add("about-tight");
+}
+fitAbout();
 function paintReadout(force){
   /* The SELECTION wins. Hover previews only while nothing is held, so the
      readout cannot change out from under a pointer travelling to TUNE — the
@@ -1693,18 +1829,25 @@ function paintReadout(force){
      it names what is being routed to and nothing else. `force` is how a
      phase change gets past the cache. */
   var c=route?route.c:(selected||hover);
-  if(c===shownContact&&!force){return;}
-  shownContact=c;
+  var held=!!c&&c===selected&&!route;
+  /* The same contact going from hovered to held changes only the button's
+     state: re-rendering would replay the settle over facts already read. */
+  if(c===shownContact&&!force){
+    if(held!==shownHeld){
+      shownHeld=held;
+      var hb=document.getElementById("tuneBtn");
+      if(hb){hb.className="tune "+(held?"armed":"pre");}
+    }
+    return;
+  }
+  shownContact=c;shownHeld=held;
   /* THE ROW CHANGES SHAPE ONCE, and only when the subject does. Through the
      beat it is still the contact. The moment the navigation has been asked
      for and not answered, the useful thing is no longer the sector's orbit
      but whether anyone is answering — so it becomes a status line. */
   if(route&&route.phase!=="beat"){render(statusRow());wireRouteBtn();return;}
   if(route&&!c){render(corridorRow());return;}
-  if(!c){
-    render('<div class="ro-idle">NO CONTACT RESOLVED &nbsp;&middot;&nbsp; POINT TO RESOLVE &nbsp;&middot;&nbsp; SELECT TO TUNE</div>');
-    return;
-  }
+  if(!c){render(IDLE_ROW);return;}
   /* Redaction is SELECTIVE and motivated: mass and radius are measurable from
      outside a horizon, so they print plainly. The name is not. */
   if(c.state==="core"){
@@ -1742,7 +1885,7 @@ function paintReadout(force){
      changes word: the facts a visitor was reading a moment ago are the same
      facts in the same place, and nothing new is put in front of somebody
      who is about to leave. */
-  render(ACT(route?routeAct():'<button class="tune" id="tuneBtn" type="button">[ TUNE ]</button>')
+  render(ACT(route?routeAct():'<button class="tune '+(held?"armed":"pre")+'" id="tuneBtn" type="button">[ TUNE ]</button>')
     +'<div class="ro-body"><span class="ro-desig" style="color:'+own+'">'+esc(c.desig)+'</span>'
     +'<span class="ro-facts"><span>COMMISSIONED</span><span>APERTURE <b class="lit">'+esc(c.aperture)+'</b></span>'
     +'<span>RING '+ring+'</span>'+orb+bearing
@@ -1814,7 +1957,7 @@ function wireRouteBtn(){
       clearRoute();return;
     }
     clearRoute();                                   /* RETRY */
-    beginRoute(r.label,r.host,r.hue,r.aim,r.c);
+    beginRoute(r.label,r.host,r.hue,r.aim,r.c,r.link);
   });
 }
 /* FACTS ON SEPARATE SPANS so a long line wraps inside the fixed height
@@ -1840,10 +1983,16 @@ function statusRow(){
    decoration. */
 function corridorRow(){
   var a=route.aim;
+  /* A LINK NAMES ITS HOST AND NOTHING ELSE. Its path, and above all its
+     fragment, which is where an invitation keeps its secret, are never
+     written on the page: the row says only that it is going where the link
+     points. */
   var brg=(a&&a.kind==="bearing")
     ? '<span>BRG <b class="lit">'+("00"+a.deg).slice(-3)+'&deg;</b> &middot; DERIVED</span>'
       +'<span>RANGE <b>UNKNOWN</b></span>'
-    : '<span>NO BEARING</span><span>A HOST IS A LOCATION, NOT A DESIGNATION</span>';
+    : (a&&a.link)
+      ? '<span>A LINK &middot; GOING WHERE IT POINTS</span><span>NO BEARING</span>'
+      : '<span>NO BEARING</span><span>A HOST IS A LOCATION, NOT A DESIGNATION</span>';
   return ACT(routeAct())
     +'<div class="ro-body"><span class="ro-desig" style="color:var(--silence)">'+esc(route.label)+'</span>'
     +'<span class="ro-facts"><span>CORRIDOR ADDRESS</span>'+brg
@@ -1851,9 +2000,14 @@ function corridorRow(){
 }
 function focusRouteBtn(){var b=document.getElementById("routeBtn");if(b){b.focus();}}
 
-function beginRoute(label,host,hue,aim,c){
+/* `link` is a pasted URL (the corridor's third shape) and is null for every
+   other route, which goes to the host's front door. It is held in `route`
+   and nowhere else — never stored — and LOCK keeps `host`, never `link`. */
+function beginRoute(label,host,hue,aim,c,link){
   clearInterval(routeTimer);routeWaits.forEach(clearTimeout);routeWaits.length=0;
-  route={label:label,host:host,hue:hue||null,aim:aim||null,c:c||null,phase:"beat"};
+  var go=link||("https://"+host+"/");
+  route={label:label,host:host,hue:hue||null,aim:aim||null,c:c||null,link:link||null,phase:"beat"};
+  hideCue();                                   /* under reduced motion no frame would */
   stage.classList.add("routing");
   /* ANNOUNCED ONLY WHILE A ROUTE RUNS. A permanently live readout would
      read every hover aloud, which is §04's roll call arriving through the
@@ -1863,7 +2017,9 @@ function beginRoute(label,host,hue,aim,c){
   paintReadout(true);
 
   var start=performance.now(),verdict=null;
-  var dropProbe=probe(host,function(v){verdict=v;});
+  /* The probe asks the front door, never the link: the question is whether
+     anything answers at that origin, and a link's path is not ours to fetch. */
+  var dropProbe=probe(new URL(go).origin+"/",function(v){verdict=v;});
   routeTimer=setInterval(function(){
     if(performance.now()-start<BEAT_MS){return;}
     if(verdict===null){return;}              /* beat done, still listening */
@@ -1890,7 +2046,14 @@ function beginRoute(label,host,hue,aim,c){
        back/forward entry. If that detection ever fails, replace() on the
        forward path still caps the cost at one more Back press instead of a
        trap, which is why the two paths are not the same call. */
-    location.assign("https://"+host+"/");
+    location.assign(go);
+    /* A LINK LEAVES THE FIELD ONCE IT HAS BEEN FOLLOWED. An invitation is a
+       secret with uses left on it, and this document can come back out of
+       the back/forward cache with the field exactly as it was — so the next
+       person to press Back on this device would find it waiting. Only once
+       the navigation is asked for: a link that did not answer stays put, so
+       a typo can be fixed. */
+    if(link){corIn.value="";}
     /* assign() only ASKS. Until the sector's document commits we are still
        on this page, and a dive that goes on diving into silence reads as a
        hang rather than as a wait on somebody else. The probe answering is
@@ -1954,12 +2117,12 @@ document.addEventListener("keydown",function(e){
    category needed, and the reply's contents are none of the scan's business.
    The disclosure here is DNS's and always was — a .voidline.gg sector is a
    public record, and this reveals exactly what `dig` already does. */
-function probe(host,cb){
+function probe(door,cb){
   var done=false,ac=(typeof AbortController!=="undefined")?new AbortController():null;
   function settle(v){if(!done){done=true;cb(v);}}
   var to=setTimeout(function(){settle("timeout");},PROBE_MS);
   try{
-    fetch("https://"+host+"/",{mode:"no-cors",cache:"no-store",signal:ac?ac.signal:undefined})
+    fetch(door,{mode:"no-cors",cache:"no-store",signal:ac?ac.signal:undefined})
       .then(function(){clearTimeout(to);settle("ok");})
       .catch(function(){clearTimeout(to);settle("fail");});
   }catch(e){clearTimeout(to);settle("timeout");}
@@ -1974,17 +2137,69 @@ function probe(host,cb){
    which sealed sectors exist by typing guesses. Typing navigates; the sector
    answers, or nothing does, and the page stays silent either way.
 
-   TWO ACCEPTED SHAPES. A bare designation resolves to a sector host on the
-   Voidline domain; anything with a dot is taken as typed, because a
-   sovereign sector may live anywhere.
+   THREE ACCEPTED SHAPES. A bare designation resolves to a sector host on
+   the Voidline domain; anything with a dot is taken as typed, because a
+   sovereign sector may live anywhere; and a full https:// link goes exactly
+   where it says, path and fragment and all (resolveLink, below).
 
    Shape is all that is validated, and it is validated to keep the string
-   from steering the navigation somewhere it was not pointed — no scheme, no
-   path, no credentials, no port. */
+   from steering the navigation somewhere it was not pointed. The first two
+   take no scheme, no path, no credentials and no port; the third takes a
+   path because carrying one is its whole job. */
 var SECTOR_DOMAIN="voidline.gg";
 var HOSTNAME_RE=/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+var LINK_MAX=2048,LOOPBACK_RE=/^(localhost|127\.0\.0\.1)$/;
+/* THE THIRD SHAPE: A LINK, AND THE INVITATION IS WHY IT EXISTS. Someone
+   brought in by somebody already inside is handed a link
+   (https://<sector>/enter#invite=…), and the sector's door reads the
+   fragment when it arrives. In a browser that link simply opens. The desktop
+   app has no address bar, so until this shape existed an invitation could
+   not be used in the app at all.
+
+   ALL THREE RULES STILL HOLD, which is what makes it allowed:
+   - it is TYPED (or pasted) input, never a query parameter, a prefill or a
+     deep link;
+   - it is never checked against anything, so it is no more of an oracle
+     than typing the host;
+   - the scan still never routes to itself (submitCorridor).
+
+   TAKEN EXACTLY AS GIVEN. Nothing is lowercased (an invitation's token is
+   case-sensitive, and the other two shapes lowercase everything, which is
+   why this branch runs first), and what is navigated to is the very URL the
+   browser parsed here, so the string checked is the string followed.
+
+   HTTPS ONLY, on its default port, to a name and never an address literal:
+   the field is the one input on the page and must not become a way to run
+   anything or to reach anything a hostname would not. The one exception is
+   development: while this page is itself served from this machine, a link
+   to a sector on this machine may be http, on any port, so a local sector's
+   invitation can be tried.
+
+   NEVER STORED. A link with uses left on it is a capability handed to one
+   person; LOCK keeps the host it pointed at (`host` here is an origin's
+   host, port only in the loopback case) and the link itself lives only for
+   the length of the route. */
+function resolveLink(t){
+  if(t.length>LINK_MAX||/[\s\\\u0000-\u001f\u007f]/.test(t)){return null;}
+  var https=/^https:\/\//i.test(t),http=!https&&/^http:\/\//i.test(t);
+  if(!https&&!http){return null;}
+  var u;try{u=new URL(t);}catch(e){return null;}
+  if(u.username||u.password){return null;}
+  if(https){
+    if(u.protocol!=="https:"||u.port||u.hostname.length>253||!HOSTNAME_RE.test(u.hostname)){return null;}
+  }else if(u.protocol!=="http:"||!LOOPBACK_RE.test(location.hostname)||!LOOPBACK_RE.test(u.hostname)){
+    return null;
+  }
+  /* A LINK IS A LOCATION, like a host, so it yields no bearing either. */
+  return {host:u.host,label:u.host,link:u.href,aim:{kind:"none",link:true}};
+}
 function resolveCorridor(raw){
-  var s=String(raw||"").trim().toLowerCase();
+  var t=String(raw||"").trim();
+  /* Anything that opens with a scheme is a link or nothing. That includes
+     javascript:, data: and every other scheme, which resolveLink refuses —
+     and "host:port", which the other two shapes refused already. */
+  if(/^[a-z][a-z0-9+.\-]*:/i.test(t)){return resolveLink(t);}
+  var s=t.toLowerCase();
   if(!s||s.length>253){return null;}
   if(/[\s\/@:?#\\]/.test(s)){return null;}
   if(s.indexOf(".")<0){
@@ -2062,13 +2277,18 @@ function submitCorridor(){
      the scan to the scan on every visit for good. Saying so is safe where
      silence is the rule elsewhere: this is a statement about THIS page, not
      an answer about any sector, so it discloses nothing the address bar
-     does not already show. */
-  if(r.host===location.hostname){
+     does not already show.
+
+     The HOST is compared, port included, and that is for the link shape:
+     a link to this page under any path (`/?scan` included) is still this
+     page, while in development a sector on another port of this machine is
+     somewhere else. On the deployed page the two names are the same. */
+  if(r.host===location.host){
     say("THIS IS THE SCAN · YOU ARE ALREADY HERE");
     corIn.focus();corIn.select();return;
   }
   selected=null;
-  beginRoute(r.label,r.host,null,r.aim,null);
+  beginRoute(r.label,r.host,null,r.aim,null,r.link||null);
 }
 var corNote=document.getElementById("corridorNote"),corSaid=null,corRest=corNote.innerHTML;
 function say(msg){
