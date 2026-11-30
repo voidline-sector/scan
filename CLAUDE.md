@@ -166,11 +166,15 @@ where the link goes (`Sent a link? Paste it here.`).
   520px), then narrow and tall (wholly left of the rim, at least 240px wide,
   never climbing into the corridor field), against ring 05 plus a label's
   14px at the home view. When neither clears, `.about-tight` moves the lines
-  into the readout at rest. Measured 2026-11-29 with the three lines: wide at
-  1920×1080, 1440×900 and 1231×1190; narrow at 1366×768, the desktop app's
-  default 1280×800, 1280×680, 1100×800 and 1000×1200; the readout at 1000×800
-  and 901×700. Re-run it when the words, the corner's block or the picture's
-  geometry change.
+  into the readout at rest. Measured 2026-11-29 with the three lines, and
+  re-run 2026-11-30 for places (unchanged): the wide attempt at 1920×1080
+  (520px), 1440×900 (520) and 1231×1190 (517); the narrow column at 1366×768
+  (398), the desktop app's default 1280×800 (343), 1280×680 (388) and
+  1100×800 (253); at 1000×1200 the wide attempt at 420px, the only shape the
+  arithmetic allows there (the narrow column would be 80px); the readout at
+  1000×800 and 901×700. Re-run it when the words, the corner's block or the
+  picture's geometry change, after a reload at each size: in a hidden
+  browser pane animation frames stop, so a live resize never re-measures.
 - **Lines are balanced** (`text-wrap: balance`), so a short line never strands
   its last word; that moves words between lines and never adds one, so the
   measured fit holds.
@@ -218,6 +222,98 @@ click, from 2026-11-29 until the fix the next day. Only the keyboard reached
 the field, and the certification notes tell a reviewer to type into it. The
 foot's corners come after the canvas and were never covered. Anything new
 placed over the stage in the head needs the same.
+
+## Places you have been
+
+The sectors this device has tuned to from here are drawn ON THE MAP, as
+contacts, not listed beside it (settled with the maintainer 2026-11-29: the
+launch plan is pocket rooms for the public and maybe never public sectors,
+so a scan of announced sectors alone may stay nearly empty for a long time,
+and a list beside the map pulls the eye off the page's whole point). They
+are bookmarks one device keeps and never syncs, which is what separates
+them from the registry the codex rules out: nothing was collected, only
+remembered by the device that went there.
+
+- **Stored: a list of HOSTS, nothing else** (`voidline.scan.places`, at most
+  24, first-visit order). Never a link (an invitation is a capability), never
+  a label, never a time. Everything drawn is derived from the host.
+- **Kept only by the scan, only when the door ANSWERED** the tune's probe
+  (`verdict === "ok"`). A timeout still routes and keeps nothing; a failure
+  keeps nothing and says so (`NOTHING WAS KEPT`, or `STILL KEPT ON THIS
+  DEVICE` for a place it already had). The scan cannot see an admission,
+  only that something answered at that origin. A sector can never write to
+  this list. The new mark is drawn when the route ends or the page comes
+  back, never mid-dive on a page that is leaving.
+- **The name follows the application's rule**: `r79.voidline.gg` is R-79,
+  `haven.voidline.gg` is HAVEN, any other host is itself (cut to 18
+  characters on the map; the readout prints it whole). Where the host also
+  announces itself, the corner names it by its declared designation.
+- **The ring AND the bearing are hashed from that name**, so places spread
+  over all five rings and orbit at their rings' own speeds. One "yours" ring
+  was refused: a crowded ring beside four empty ones is the emptiness
+  problem in miniature. **The readout says `DERIVED`** for the ring and the
+  bearing, where an announced sector says `DECLARED` and `OBSERVED`: the scan
+  never claims a sector said something it did not. A place's kind reads
+  `VISITED` and its aperture `NOT ANNOUNCED`.
+- **Seated around the declared, never the other way.** Declared contacts sit
+  where every viewer sees them; a place takes the nearest free bearing on its
+  ring (`MIN_ARC` from everything already there, searching a degree at a time
+  both ways), in first-visit order, so a new place never moves an older one.
+  On a small ring two places 16° apart can still overlap LABELS on a phone;
+  the readout names whatever the pointer found.
+- **Its own colour, from its host**, out of `PLACE_HUES` (eight, chosen to
+  avoid the instrument's cyan and the error red). Two hosts can share a slot,
+  which is the arithmetic of a small palette; a colour that depended on the
+  device's other places would stop being "derived from its host".
+- **"Yours" is a SHAPE, never a colour**: a diamond around the mark, in the
+  place's own colour. One shared "yours" colour would make every place look
+  like the same one, and structure cannot be mistaken for a colour somebody
+  picked.
+- **A place that also announces itself is ONE contact**: its declared mark,
+  pulse and ring, plus the diamond, and `COMMISSIONED · VISITED`.
+- **NO PULSE, AND NOTHING ASKS IT** (settled with the maintainer). A pulse is
+  an aperture, and finding one out would mean contacting every place on
+  every load. A place holds still at a steady brightness; the only contact
+  is the probe a TUNE already makes. Opening the scan contacts no sector.
+- **The typed dive does not consult the places either.** A designation that
+  matches a place you have been flies the same bearing dive as any other
+  (the data-file rule, for the same reason).
+- **On a shared screen the map shows where this device has been, sealed
+  sectors included**, so forgetting is part of the feature: a kept place's
+  readout ends with `[ OPEN AT LAUNCH ]` and `[ FORGET ]` (one press each,
+  disabled but still drawn through a route's beat so the row does not move),
+  and the top-right corner says what is kept, with `[ FORGET ALL ]` (one
+  press, the launch included). The corner is ABSENT until something is kept,
+  so a stranger's first run has one corner fewer, and once shown it stays for
+  the visit, so a FORGET ALL does not re-lay the stage under the press.
+- **The corner is held to about 250 by 80px** on a wide stage, because it
+  overlays the picture: at 901×700 ring 05 plus a label comes within ~250px
+  of its inner edge. A name in its note is cut at 10 characters for that.
+  Measured 2026-11-30 at the ten sizes below with five places and a long host
+  at launch (the worst case): it clears ring 05 plus a label by 15px at
+  901×700 and by more everywhere else; a typical name clears by 27px there.
+- **Another tab's changes arrive** through the `storage` event, and a page
+  restored from the back/forward cache re-reads the list.
+
+## Open at launch
+
+**LOCK IS RETIRED (2026-11-30); A PLACE CAN BE OPENED AT LAUNCH.** LOCK was a
+mode set BEFORE the act it applied to (lock, then tune, then the next visit
+forwards), which nobody could predict. With places on the map it is a mark on
+one of them, set while looking at it: `[ OPEN AT LAUNCH ]` in a kept place's
+readout (lit when on; pressed on another place it moves; pressed again it
+comes off), the brackets and `AT LAUNCH` on the map, and the corner's
+`OPENS R-77 AT LAUNCH` with `[ CLEAR ]`. It is the same stored key the head
+script has always read (`voidline.scan.sector`), so the forward itself did
+not change. On the first load after the change a stored sector carries over
+as the launch and becomes a place; LOCK armed with nothing chosen yet is
+dropped; `voidline.scan.lock` and `voidline.scan.label` are deleted.
+
+**A tune never sets it.** Routing alone must not conscript the device: a tune
+keeps the place (you went there, and the map shows it), never the launch. An
+invitation pasted in the desktop app therefore no longer opens that sector
+from the next launch by itself; the next launch shows the scan with the place
+on it, one press away.
 
 ## The glitch treatment
 
@@ -334,7 +430,7 @@ that keep it narrow:
   `localhost`/`127.0.0.1`, a link to a sector on this machine may be `http`,
   on any port.
 - **NEVER STORED.** A link with uses left on it is a capability handed to one
-  person. LOCK keeps the host it pointed at and nothing else; the link lives
+  person. A place keeps the host it pointed at and nothing else; the link lives
   in the route's memory for the length of the trip, and the field is emptied
   once the navigation is asked for, because this document can come back out
   of the back/forward cache with the field as it was. A link that does not
@@ -364,11 +460,12 @@ the literal first element of `<head>` — before the stylesheet link, before the
 fonts. HTML parsing is streaming, so it runs as soon as the first chunk of the
 document arrives and nothing else is ever requested.
 
-**THE FORWARD IS OPT-IN.** `LOCK` is off by default: a page that forwards by
-default takes itself away from someone on the strength of a control they had
-no reason to read yet, and they never land here again to learn otherwise.
-`NO LOCK` also clears what is stored, so one control answers the whole
-question. Getting forwarded is the smaller thing to have to ask for.
+**THE FORWARD IS OPT-IN.** Nothing opens at launch by default: a page that
+forwards by default takes itself away from someone on the strength of a
+control they had no reason to read yet, and they never land here again to
+learn otherwise. Getting forwarded is the smaller thing to have to ask for,
+and since 2026-11-30 it is asked for on the place itself (`[ OPEN AT
+LAUNCH ]`, "Open at launch" above), never as a mode set before a tune.
 
 **The forward path `replace()`s; a deliberate route `assign()`s.** The rule
 that matters is that Back must never be swallowed by the forward — return to
@@ -379,7 +476,7 @@ click or typed address is a different act — the visitor was looking at this
 page and chose to leave it, and the page they left belongs in their history —
 so it `assign()`s, **and the head script stands down when the entry is a
 back/forward navigation**, because a Back press is a navigation the visitor
-made by hand and the lock does not get to overrule it. Keep the two calls
+made by hand and the launch choice does not get to overrule it. Keep the two calls
 different: if that detection ever fails, `replace()` on the forward path caps
 the cost at one more Back press rather than a trap.
 
@@ -401,9 +498,10 @@ sector (that half lives in the application repo). Neither is sufficient alone.
 The remembered sector is stored on this page's own origin, so it is per-device
 and outside any sector's reach.
 
-**WHAT IS STORED IS AN ORIGIN, NEVER A LINK.** `voidline.scan.sector` holds a
-bare hostname, and the head script re-validates it as one and forwards to its
-front door. Its one other branch is development: on a page served from a
+**WHAT IS STORED IS AN ORIGIN, NEVER A LINK.** `voidline.scan.sector` (the
+place opened at launch) holds a bare hostname, and the head script
+re-validates it as one and forwards to its front door; `voidline.scan.places`
+holds hosts the same way. Its one other branch is development: on a page served from a
 loopback name, a stored `localhost:<port>` (or `127.0.0.1:<port>`) forwards
 over plain `http`. That branch cannot fire on the deployed page, whose
 hostname is not a loopback name, and nothing on the deployed page can store
@@ -612,8 +710,9 @@ forward fails at once. Nothing in it is awaited.
 
 **THE PAGE SWEEPS EVERY `vl-` AND `vl_` localStorage KEY**, which are all
 R-77's, and the old message-history database (the desktop shell kept one and
-never had a worker). The scan's own keys live under `voidline.scan.` —
-**never give a scan key a `vl` prefix**, or the sweep deletes it every load.
+never had a worker). The scan's own keys live under `voidline.scan.`
+(`places` and `sector` since 2026-11-30) — **never give a scan key a `vl`
+prefix**, or the sweep deletes it every load.
 
 **`vl-carried-key` IS NEVER SWEPT.** It is somebody's actual key, kept there
 by their own opt-in, and it may be the last copy: a sector stores a hash and

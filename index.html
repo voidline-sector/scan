@@ -26,7 +26,7 @@
 
    A BACK PRESS IS NOT AN ARRIVAL. Someone stepping back out of a sector is
    asking for the page they just left, and forwarding them off it again is
-   the lock overruling a navigation the visitor made by hand — so the
+   the launch overruling a navigation the visitor made by hand — so the
    forward stands down for a back/forward entry and Forward still returns
    them. Restored from the back/forward cache this script does not run at
    all, which is the same answer arrived at for free — but only for the
@@ -40,8 +40,8 @@
    runs before anything else can intervene.
 
    WHAT IS STORED IS AN ORIGIN, NEVER A LINK. A pasted invitation carries a
-   path and a secret in its fragment; LOCK keeps only where it pointed, and
-   this forwards to that place's front door. The second branch is the one
+   path and a secret in its fragment; the page keeps only where it pointed,
+   and this forwards to that place's front door. The second branch is the one
    development exception: a page served from this machine may remember a
    sector on this machine, over plain http, port and all. It cannot fire on
    the deployed page, whose hostname is not a loopback name, and nothing on
@@ -241,7 +241,7 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    diagonally off it, and the corner read as two things that missed rather
    than as one thing framed. Both ends now start where the bracket stops. */
 .ctl{position:absolute;right:38px;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
-.ctl-lock{top:26px}
+.ctl-kept{top:26px}
 .ctl-view{bottom:26px}
 /* The magnification, next to the control that undoes it, and only while
    there is one. Dropped below the breakpoint, where the two controls share a
@@ -249,7 +249,7 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    turned in the first place. */
 .view-mag{display:none;font-size:9px;letter-spacing:.16em;color:var(--txt-3);font-variant-numeric:tabular-nums}
 .view-mag.on{display:block}
-/* LABEL, CONTROL, NOTE — in that order, in both corners. The lock had its
+/* LABEL, CONTROL, NOTE — in that order, in both corners. The old LOCK had its
    text UNDER its buttons while the corridor had its label OVER its field, so
    the two never lined up however they were aligned: one control sat a label's
    height lower than the other, and no amount of flex alignment could fix a
@@ -257,6 +257,15 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    two rows land on each other by construction. */
 .ctl-lab{font-size:10px;letter-spacing:.2em;color:var(--txt-2);white-space:nowrap}
 .ctl-note{font-size:9px;letter-spacing:.14em;color:var(--txt-3);text-align:right;line-height:1.6}
+/* FORGET ALL is a plain control at rest, like RESET VIEW: one press, and it
+   loses nothing a tune cannot bring back. CLEAR rides the launch line it
+   undoes, at the note's own size. */
+.ctl-btn{font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:7px 13px;background:none;border:1px solid var(--silence-hair);color:var(--txt-2);cursor:pointer;white-space:nowrap;transition:color .16s,border-color .16s}
+.ctl-btn:hover,.ctl-btn:focus-visible{color:var(--cyan);border-color:var(--cyan-frame);outline:none}
+.ctl-btn[disabled]{color:var(--txt-3);border-color:var(--silence-hair);cursor:default}
+.ctl-launch{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;max-width:260px}
+.ctl-mini{font-family:var(--mono);font-size:9px;letter-spacing:.14em;padding:2px 7px;background:none;border:1px solid var(--silence-hair);color:var(--txt-2);cursor:pointer;white-space:nowrap;transition:color .16s,border-color .16s}
+.ctl-mini:hover,.ctl-mini:focus-visible{color:var(--cyan);border-color:var(--cyan-frame);outline:none}
 /* ABSENT UNTIL THERE IS A VIEW TO RESET. Below the breakpoint the controls
    are in the stage's own flow, where a control that comes and goes could
    re-lay the canvas out from under whatever the pointer was on — so there
@@ -391,6 +400,18 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 @keyframes refuse{0%,100%{border-color:var(--silence-hair);color:var(--txt-3)}
                   30%,70%{border-color:var(--red);color:var(--red)}}
 .tune.refuse{animation:refuse .5s ease-in-out}
+/* A KEPT PLACE'S OPTIONS: OPEN AT LAUNCH and FORGET, stacked at the row's
+   end, quieter than TUNE, which stays the verb. Stacked because side by side
+   they took ~270px from the facts, which then wrapped past the row's fixed
+   height at the narrowest wide layout; two at 26px and a 6px gap fit the
+   row's 70px. OPEN AT LAUNCH lights when it is on, the segmented controls'
+   own pressed state. */
+.ro-opts{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;margin-left:auto}
+.ro-opt{font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:6px 11px;background:none;border:1px solid var(--silence-hair);color:var(--txt-2);cursor:pointer;white-space:nowrap;transition:color .16s,border-color .16s,background .16s}
+.ro-opt:hover,.ro-opt:focus-visible{color:var(--cyan);border-color:var(--cyan-frame);outline:none}
+.ro-opt[aria-pressed="true"]{background:var(--cyan-lo);color:var(--cyan);border-color:var(--cyan-frame)}
+.ro-opt[disabled]{opacity:.5;cursor:default}
+.ro-opt[disabled]:hover{color:var(--txt-2);border-color:var(--silence-hair)}
 
 /* THE CORRIDOR ADDRESS — it RESOLVES, it never SEARCHES. */
 /* THE LABEL LEADS AND THE PLACEHOLDER DOES NOT. A 9.5px label over an 11px
@@ -401,11 +422,11 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    say which of the two is the heading. */
 .cor-lab{font-size:10px;letter-spacing:.2em;color:var(--txt-2);white-space:nowrap}
 /* A FLOOR, NOT A PREFERENCE, and it is what decides the head's layout.
-   Sharing one line with the lock is worth a row of height right up until
+   Sharing one line with the kept corner is worth a row of height up until
    the field stops being a field — at 412 that row left it 100px wide and
    the placeholder clipped mid-word. With a minimum on the input the head
    wraps exactly when it has to: the two share a line while the field can
-   still hold an address, and the lock drops below it when it cannot. */
+   still hold an address, and the corner drops below it when it cannot. */
 .cor-in{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;flex:1 1 auto;min-width:132px;padding:8px 10px;background:rgba(192,202,198,0.04);border:1px solid var(--silence-hair);color:var(--txt);transition:border-color .16s}
 .cor-in::placeholder{color:var(--txt-3);letter-spacing:.14em}
 .cor-in:focus{outline:none;border-color:var(--cyan-frame)}
@@ -475,20 +496,20 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
      so they may as well sit inside it vertically too, and 20 matches the
      20 of the side padding. */
   /* space-between, because the address field is capped and can no longer
-     absorb the slack itself — without it the lock sat wherever the field
+     absorb the slack itself — without it the corner sat wherever the field
      stopped instead of on the margin. One item on a wrapped line still
      starts at the left, which is what the stacked case wants. */
   .stage-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:11px 14px;padding:20px 20px 0}
   .stage-foot{display:flex;flex-direction:column;gap:11px;padding:13px 20px 20px}
   .ctl{position:static;top:auto;right:auto;bottom:auto;gap:8px}
-  /* The address field takes the row and the lock takes what is left; below
-     about 420px there is not room for both and the lock drops under it,
+  /* The address field takes the row and the kept corner takes what is left;
+     below about 420px there is not room for both and the corner drops under it,
      which is the right order to break in. */
   /* Capped, because a field stretched across a tablet is not a more usable
      field — it is the same field with a long empty tail, and the row reads
      better with the two groups at a comparable weight. */
   .corridor{position:static;width:auto;max-width:440px;top:auto;left:auto;flex:1 1 200px}
-  /* The address field takes the slack, so the lock is pushed to the right
+  /* The address field takes the slack, so the corner is pushed to the right
      edge when the two share a row and starts at the left margin when it
      wraps to its own — which is what flex does for free, and what neither a
      fixed alignment nor an auto margin manages at both widths.
@@ -496,8 +517,9 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
      Its CONTENTS stay left-aligned either way: the box is as wide as its
      note, so the block still ends on the right margin, and the label, the
      buttons and the note all start on one edge instead of stepping. */
-  .ctl-lock{flex:0 0 auto;align-items:flex-start}
-  .ctl-lock .ctl-note{text-align:left}
+  .ctl-kept{flex:0 0 auto;align-items:flex-start}
+  .ctl-kept .ctl-note{text-align:left}
+  .ctl-kept .ctl-launch{justify-content:flex-start}
   /* NO CORNER, SO THE FIRST SENTENCE IS IN THE READOUT AT REST, which costs
      the picture no height; the hint gives it the row. */
   .about{display:none}
@@ -515,15 +537,10 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 @media (min-width:620px) and (max-width:900px){
   .stage-foot{flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:16px}
   .ctl-view{align-self:flex-end}
-  /* The standing note is the first thing to go when the row gets tight: it
-     restates what the lock's own two words already say. */
-  .ctl-lock .ctl-note{display:block}
 }
-/* On a phone the lock's note goes. NEXT VISIT LANDS ON THE SCAN is a
-   sentence about a control whose two buttons are labelled LOCK and NO LOCK
-   and whose current state is lit — it is the one line here that is spending
-   a row to repeat something already on screen. */
-@media (max-width:620px){.ctl-lock .ctl-note{display:none}}
+/* The kept corner's note stays at every width: it is the only line that
+   says what the next launch does (LOCK's note could go on a phone because
+   its lit button already said it; nothing else says this). */
 @media (max-width:620px){.cor-note:not(.say){display:none}}
 /* CENTRED BEFORE IT CAN WRAP, NOT AFTER. At 560 the mark also shrinks, so
    the band just above that threshold was the one width where the bar was
@@ -550,21 +567,31 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    occupies the second column.
 
    STILL A FIXED HEIGHT, because a readout that grows re-lays the map out
-   from under the pointer that summoned it. 124 is what the tallest row
-   measures: the action, the designation, and six facts wrapped to three
-   lines at a phone's width. */
+   from under the pointer that summoned it. 160 is what the tallest row
+   measures: the action, the designation, six facts wrapped to three lines
+   at a phone's width, and a kept place's two options on a third row (124
+   before places; a portrait phone's picture is bound by its width, so the
+   36px cost it nothing there). Shorter rows sit in the middle of it
+   (align-content), so a selection never moves the ones it does not use.
+
+   A place's name can be a whole host, so the designation clips with an
+   ellipsis rather than pushing the action off the row. */
 @media (max-width:700px){
-  .readout{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
-           row-gap:7px;column-gap:12px;height:124px}
+  .readout{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;
+           row-gap:7px;column-gap:12px;height:160px}
   .ro-body{display:contents}
   .ro-act{grid-column:1;grid-row:1}
-  .ro-desig{grid-column:2;grid-row:1;font-size:20px}
+  .ro-desig{grid-column:2;grid-row:1;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .ro-facts{grid-column:1/-1;grid-row:2}
+  .ro-opts{grid-column:1/-1;grid-row:3;flex-direction:row;margin-left:0}
   .ro-idle{grid-column:1/-1}
-  /* THE FIRST-RUN LINES FIT THE PHONE'S FIXED ROW BY LOSING THE MIDDLE ONE,
-     not by growing the row: all three need six or seven lines at 390px and
-     the row holds six. What it is and how people get in are the two a
-     stranger cannot do without; what it does not do to you can wait. */
+  /* THE FIRST-RUN LINES FIT THE PHONE'S ROW BY LOSING THE MIDDLE ONE: all
+     three need six or seven lines at 390px and the row held six at 124px.
+     What it is and how people get in are the two a stranger cannot do
+     without; what it does not do to you can wait. The row grew to 160 for a
+     kept place's options and would now hold all three; the middle one stays
+     out until the maintainer says otherwise, since dropping it was settled
+     with them. */
   .ro-first,.ro-first-2,.ro-first-3{font-size:11px;letter-spacing:.01em}
   .ro-first-2{display:none}
 }
@@ -632,13 +659,14 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
       <span class="cor-note" id="corridorNote"><span class="cor-invite">Sent a link? Paste it here.</span><br><span class="cor-rule">NOT SEARCHABLE &middot; THE SECTOR ANSWERS OR NOTHING DOES</span></span>
     </div>
 
-    <div class="ctl ctl-lock">
-      <span class="ctl-lab">REMEMBERED SECTOR</span>
-      <div class="seg" role="group" aria-label="Remembered sector">
-        <button type="button" data-lock="1" aria-pressed="false">LOCK</button>
-        <button type="button" data-lock="0" aria-pressed="true">NO LOCK</button>
-      </div>
-      <div class="ctl-note" id="ctlNote"></div>
+    <!-- WHAT THIS DEVICE KEEPS: the places it has tuned to and the one it
+         opens at launch. Absent until something is kept, so a stranger's
+         first run has one corner fewer. Label, control, note: the
+         corridor's own order, so the two corners line up. -->
+    <div class="ctl ctl-kept" id="kept" hidden>
+      <span class="ctl-lab" id="keptLab">KEPT ON THIS DEVICE</span>
+      <button class="ctl-btn" id="forgetAll" type="button">[ FORGET ALL ]</button>
+      <div class="ctl-note ctl-launch"><span id="keptSay"></span><button class="ctl-mini" id="launchClear" type="button" aria-label="Stop opening it at launch" hidden>[ CLEAR ]</button></div>
     </div>
     </div>
 
@@ -651,9 +679,9 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 
     <div class="stage-foot">
     <div class="ctl ctl-view">
-      <!-- RESET VIEW belongs with the projection rather than with the lock:
-           both of these say what the instrument is currently showing, and
-           the lock says what the browser will do next time. -->
+      <!-- RESET VIEW belongs with the projection rather than with what this
+           device keeps: both of these say what the instrument is currently
+           showing, and the kept corner says what the device remembers. -->
       <div class="view-mag" id="viewMag"></div>
       <button class="reset" id="resetView" type="button">[ RESET VIEW ]</button>
       <div class="seg" role="group" aria-label="Orbit projection">
@@ -689,8 +717,16 @@ var LABEL_ANG=200*Math.PI/180;
    than being drawn on top of it. */
 var CADENCE={OPEN:3.2,FOCUSED:5.6,DRIFTING:9.5};
 
-var STORE_HOST="voidline.scan.sector",STORE_LABEL="voidline.scan.label",
-    STORE_LOCK="voidline.scan.lock";
+/* WHAT THIS PAGE KEEPS, and it is all on this origin, per device, outside
+   every sector's reach. `sector` is the place opened at launch (the head
+   script reads it, so its name and shape never change); `places` is the
+   hosts this device has tuned to from here. A host and nothing else: never a
+   link, never a label, never a time. Everything drawn for a place is derived
+   from its host. `voidline.scan.lock` and `voidline.scan.label` are retired
+   (LOCK became OPEN AT LAUNCH) and dropped on load. NEVER a `vl` prefix: the
+   sweep below deletes those on every load. */
+var STORE_HOST="voidline.scan.sector",STORE_PLACES="voidline.scan.places",
+    RETIRED_KEYS=["voidline.scan.lock","voidline.scan.label"];
 function readStore(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function writeStore(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function dropStore(k){try{localStorage.removeItem(k);}catch(e){}}
@@ -707,6 +743,18 @@ function rgbOf(hex){
   if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}
   return [parseInt(h.slice(0,2),16)||192,parseInt(h.slice(2,4),16)||202,parseInt(h.slice(4,6),16)||198];
 }
+
+/* What a host may look like, for the corridor field and for the places this
+   page keeps alike: a public name, or, only while this page is itself served
+   from this machine, a loopback name with a port (the development exception,
+   which is the head script's second branch and the corridor's http rule). */
+var SECTOR_DOMAIN="voidline.gg";
+var HOSTNAME_RE=/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+var LOOPBACK_RE=/^(localhost|127\.0\.0\.1)$/,LOOPBACK_HOST_RE=/^(localhost|127\.0\.0\.1):[0-9]{1,5}$/;
+var ON_LOOPBACK=LOOPBACK_RE.test(location.hostname);
+/* The front door of a host. https always, except a loopback host on a page
+   served from a loopback name, which is plain http on its own port. */
+function doorOf(host){return (ON_LOOPBACK&&LOOPBACK_HOST_RE.test(host)?"http://":"https://")+host+"/";}
 
 /* ── contacts ───────────────────────────────────────────────────────────
    Declared sectors come from the DATA FILE; unresolved returns are
@@ -809,6 +857,136 @@ function decollideRing(list){
   Object.keys(byRing).forEach(function(k){decollideRing(byRing[k]);});
 })();
 
+/* ── PLACES YOU HAVE BEEN ───────────────────────────────────────────────
+   The sectors this device has tuned to from here, drawn on the map rather
+   than listed beside it. The launch plan is pocket rooms for the public and
+   maybe never public sectors, so a scan of announced sectors alone may stay
+   nearly empty for a long time, and a list beside the map would pull the eye
+   off the page's whole point. Bookmarks this device keeps and never syncs
+   anywhere, which is what separates them from the registry the codex rules
+   out: nothing here was collected, only remembered by the one device that
+   went there.
+
+   EVERYTHING IS DERIVED FROM THE HOST, AND THE READOUT SAYS SO. The name
+   follows the application's own rule (r79.voidline.gg is R-79, haven is
+   HAVEN, any other host is itself); the ring AND the bearing are hashed from
+   that name, so places spread over all five rings and orbit at their rings'
+   own speeds. One "yours" ring was considered and refused: a crowded ring
+   beside four empty ones is the emptiness problem in miniature. The ring is
+   not a claim anybody made, so the readout prints DERIVED where an announced
+   sector's says DECLARED, exactly as the corridor's bearing says DERIVED.
+
+   ITS OWN COLOUR, FROM ITS HOST; "YOURS" IS A SHAPE. Colour already says
+   which sector; one shared "yours" colour would make every place look like
+   the same one. So each keeps a hue (the declared one if it announces
+   itself, else one hashed from its host out of a small palette that avoids
+   the instrument's cyan and the error red), and what says "you have been
+   here" is a diamond drawn around the mark: structure, which cannot be
+   mistaken for a colour somebody picked.
+
+   A PLACE THAT ALSO ANNOUNCES ITSELF IS ONE CONTACT: its own declared mark,
+   pulse and ring, plus the diamond. Never two marks for one host.
+
+   NO PULSE, AND NOTHING ASKS IT. A pulse is an aperture, and a place that
+   does not announce itself has told the scan nothing; finding out would
+   mean contacting every place on every load, which is an automatic contact
+   with every sector this device has been to. So a place holds still, its
+   readout says the aperture is not announced, and the only contact is the
+   probe a TUNE already makes. (Settled with the maintainer 2026-11-29.)
+
+   SEATED AROUND THE DECLARED, NEVER THE OTHER WAY. Declared contacts sit
+   where every viewer sees them; a place is this device's alone, so it takes
+   the nearest free bearing on its ring and never pushes a declared sector.
+   Seated in the order they were first visited, so a new place never moves
+   an older one. */
+var PLACES_MAX=24,PLACE_LABEL_MAX=18;
+var PLACE_HUES=["#ffd75e","#b9e85c","#7ec8ff","#9aa6ff","#c9a0ff","#f592df","#e9c896","#ffb878"];
+var places=[],placeByHost={};
+function validPlaceHost(h){
+  if(typeof h!=="string"||!h||h.length>253){return false;}
+  if(HOSTNAME_RE.test(h)){return h!==location.hostname;}
+  return ON_LOOPBACK&&LOOPBACK_HOST_RE.test(h)&&h!==location.host;
+}
+/* The name a place is drawn under: the application's own rule for a sector
+   on the Voidline domain (R plus digits takes the house hyphen, any other
+   label is set in capitals as chosen), and any other host as itself. */
+function placeName(host){
+  var tail="."+SECTOR_DOMAIN;
+  if(host.length>tail.length&&host.slice(-tail.length)===tail){
+    var lab=host.slice(0,-tail.length);
+    if(lab.indexOf(".")<0){return /^r[0-9]+$/.test(lab)?"R-"+lab.slice(1):lab.toUpperCase();}
+  }
+  return host;
+}
+/* What a kept host is called in words (the corner, the note after FORGET):
+   the designation it announces, if it announces one, else placeName. */
+function nameOf(host){
+  for(var i=0;i<CONTACTS.length;i++){
+    var c=CONTACTS[i];
+    if(c.state==="commissioned"&&c.addr===host){return c.desig;}
+  }
+  return placeName(host);
+}
+function readPlaces(){
+  var out=[];
+  try{
+    var a=JSON.parse(readStore(STORE_PLACES)||"[]");
+    if(Array.isArray(a)){a.forEach(function(h){if(validPlaceHost(h)&&out.indexOf(h)<0&&out.length<PLACES_MAX){out.push(h);}});}
+  }catch(e){}
+  return out;
+}
+function writePlaces(list){if(list.length){writeStore(STORE_PLACES,JSON.stringify(list));}else{dropStore(STORE_PLACES);}}
+function makePlace(host){
+  var name=placeName(host),hex=PLACE_HUES[hash(host+":hue")%PLACE_HUES.length];
+  return {state:"place",seed:name,desig:name,addr:host,hue:hex,rgb:rgbOf(hex),
+          ring:hash(name+":ring")%RINGS.length,bearing0:(hash(name)%3600)/10,bearing:0,
+          phase:(hash(name+":p")%1000)/1000,drift:0,period:1,lit:0,sx:-9999,sy:-9999,mine:true};
+}
+function arcGap(a,b){var d=Math.abs(norm(a)-norm(b));return d>180?360-d:d;}
+function seatPlaces(list){
+  var taken={};
+  CONTACTS.forEach(function(c){
+    if(c.ring!==null&&c.state!=="place"){(taken[c.ring]=taken[c.ring]||[]).push(c.bearing);}
+  });
+  list.forEach(function(p){
+    var t=taken[p.ring]=taken[p.ring]||[],b0=norm(p.bearing0),pick=b0;
+    function free(b){for(var i=0;i<t.length;i++){if(arcGap(b,t[i])<MIN_ARC){return false;}}return true;}
+    /* The nearest free bearing, searching both ways a degree at a time. A
+       full ring (more than 360/MIN_ARC marks) keeps the hashed bearing. */
+    for(var s=0;s<=180;s++){
+      if(free(norm(b0+s))){pick=norm(b0+s);break;}
+      if(s&&free(norm(b0-s))){pick=norm(b0-s);break;}
+    }
+    p.bearing=pick;t.push(pick);
+  });
+}
+/* Rebuild what is drawn from what is stored. Objects are kept per host, so
+   a selection survives a rebuild; a place that is gone takes the selection
+   and the pointer with it. Called on load, after FORGET, after a route that
+   recorded a place comes back, and when another tab changes the list. */
+function syncPlaces(){
+  places=readPlaces();
+  var declared={},keep=[],i;
+  CONTACTS.forEach(function(c){
+    if(c.state==="commissioned"){c.mine=places.indexOf(c.addr)>=0;declared[c.addr]=true;}
+  });
+  places.forEach(function(h){
+    if(declared[h]){return;}
+    var p=placeByHost[h]||makePlace(h);
+    placeByHost[h]=p;keep.push(p);
+  });
+  for(i=CONTACTS.length-1;i>=0;i--){
+    var c=CONTACTS[i];
+    if(c.state==="place"&&keep.indexOf(c)<0){
+      if(selected===c){selected=null;}
+      if(hover===c){hover=null;}
+      delete placeByHost[c.addr];CONTACTS.splice(i,1);
+    }
+  }
+  keep.forEach(function(p){if(CONTACTS.indexOf(p)<0){CONTACTS.push(p);}});
+  seatPlaces(keep);
+}
+
 /* Orbits run on ABSOLUTE time (Date.now/Date.UTC are both UTC-based, so a
    viewer's timezone cannot shift the city) — every viewer sees the same
    arrangement at the same moment. Periods are KEPLERIAN, T ∝ r^1.5: sectors
@@ -829,12 +1007,6 @@ var SING_RS_KM="1.0 × 10⁹ KM";
 var SING_RS_AU="6.7 AU";
 var SING_MASS="3.4 × 10⁸ M☉";
 
-/* DEFAULT OFF. The brief leans hard on the forward — the page is mostly a
-   redirector — but a default that forwards costs a visitor the whole page on
-   a control they had no reason to read yet, and they never see it again to
-   learn otherwise. Getting forwarded is the smaller thing to have to ask
-   for, so LOCK is the opt-in. Sticky, so it is asked for once. */
-var lockPref=readStore(STORE_LOCK)==="1";
 var SNAP=40,hover=null,selected=null,t0=performance.now(),mx=-9999,my=-9999;
 /* THE TRANSFORM SHIPS; THE ZOOM CONTROLS DO NOT. The geometry is in world
    units behind this one transform so the routing dive can reuse it later,
@@ -1406,6 +1578,9 @@ function draw(now){
      authority surveying many, which is wrong under §02-IV. */
   if(!REDUCED){
     CONTACTS.forEach(function(c){
+      /* A place that does not announce itself emits nothing: its pulse would
+         be an aperture nobody told the scan. It holds still (see places). */
+      if(c.state==="place"){c.lit=0;return;}
       var ang=angleOf(c),dist=rad*radiusOf(c,t);
       var px=X+Math.cos(ang)*dist,py=Y+Math.sin(ang)*dist;
       var p=pulseAt(c,t);
@@ -1453,9 +1628,11 @@ function draw(now){
   CONTACTS.forEach(function(c){
     var ang=angleOf(c),dist=rad*radiusOf(c,t);
     c.sx=X+Math.cos(ang)*dist;c.sy=Y+Math.sin(ang)*dist;
-    var base=c.state==="commissioned"?0.58:(c.state==="provisioned"?0.28:0.10);
-    var a=Math.min(1,base+c.lit*0.45);
-    var sz=c.state==="commissioned"?5:(c.state==="provisioned"?3.4:2.4);
+    /* A place is a commissioned-sized mark held at a steady brightness, a
+       little under a pulse's peak: present and yours, not broadcasting. */
+    var base=c.state==="commissioned"?0.58:(c.state==="place"?0.82:(c.state==="provisioned"?0.28:0.10));
+    var a=c.state==="place"?base:Math.min(1,base+c.lit*0.45);
+    var sz=(c.state==="commissioned"||c.state==="place")?5:(c.state==="provisioned"?3.4:2.4);
 
     /* HOVER SAYS "THIS ONE". HELD SAYS "AGAIN TO GO."
        The readout's [ TUNE ] was doing that work alone, and it is at the far
@@ -1512,7 +1689,17 @@ function draw(now){
       ctx.beginPath();ctx.arc(c.sx,c.sy,sz,0,Math.PI*2);
       ctx.fillStyle=colorFor(c,a);ctx.fill();
     }
-    /* the remembered sector is MARKED, never moved */
+    /* YOURS IS A SHAPE: a diamond around the mark, in the place's own
+       colour, so the mark and its frame stay one object. Clear of the hover
+       ring (16), the held brackets (21+) and the launch brackets (13 to 17
+       across); a waypoint, which is what a place you have been is. */
+    if(c.mine){
+      ctx.strokeStyle=colorFor(c,0.62);
+      ctx.beginPath();
+      ctx.moveTo(c.sx,c.sy-9);ctx.lineTo(c.sx+9,c.sy);ctx.lineTo(c.sx,c.sy+9);ctx.lineTo(c.sx-9,c.sy);
+      ctx.closePath();ctx.stroke();
+    }
+    /* the place opened at launch is MARKED, never moved */
     if(c.addr&&c.addr===rememberedHost){
       ctx.strokeStyle=colorFor(c,0.7);
       [-1,1].forEach(function(s){
@@ -1522,11 +1709,14 @@ function draw(now){
         ctx.stroke();
       });
       ctx.font='9px "JetBrains Mono",monospace';
-      ctx.fillStyle=colorFor(c,0.8);ctx.fillText("LAST LOCK",c.sx,c.sy+30);
+      ctx.fillStyle=colorFor(c,0.8);ctx.fillText("AT LAUNCH",c.sx,c.sy+30);
     }
     /* label ABOVE for every sector, so marked and unmarked read identically
-       and the LAST LOCK brackets have the sides to themselves */
-    if(c.state==="commissioned"){
+       and the launch brackets have the sides to themselves. A place's name
+       can be a whole host, so on the map it is cut at PLACE_LABEL_MAX (the
+       readout prints it in full): a long label centred over a rim contact
+       would reach into the corners the size sweep measured. */
+    if(c.state==="commissioned"||c.state==="place"){
       /* THE LABEL IS THE CONSOLE. The overlay that printed a designation
          across the middle of the stage is gone, and the mark has always
          carried its own name — so during a dive that name simply grows with
@@ -1535,7 +1725,13 @@ function draw(now){
       var lift=(cam&&cam.kind==="contact"&&cam.c===c)
         ?Math.max(0,Math.min(1,(scale-1)/(DIVE_SCALE-1))):0;
       ctx.font='600 '+(10+lift*15).toFixed(1)+'px "Martian Mono","JetBrains Mono",monospace';
-      ctx.fillStyle=colorFor(c,0.92);ctx.fillText(c.desig,c.sx,c.sy-15-lift*22);
+      /* Held inside the canvas: on a phone ring 05 runs ~40px from the edge,
+         and a label centred on a rim mark there hung off the side. Only the
+         TEXT moves, never the mark (the pointer resolves against the mark).
+         Not during a dive, where the camera is meant to carry it off-frame. */
+      var lab=cut(c.desig,PLACE_LABEL_MAX),lx=c.sx;
+      if(!lift){var lw=ctx.measureText(lab).width/2+4;lx=Math.max(lw,Math.min(W-lw,lx));}
+      ctx.fillStyle=colorFor(c,0.92);ctx.fillText(lab,lx,c.sy-15-lift*22);
     }
   });
 
@@ -1613,11 +1809,14 @@ cv.addEventListener("mouseleave",function(){mx=-9999;my=-9999;if(hover){hover=nu
    commissioned sectors answer a click, and on a touch screen there is no
    hover to say it with. Now the same gesture works on both, on all three
    kinds, and the trip is one click longer only for the person who has not
-   locked a sector — who is by then reading the thing they are about to
+   chosen a place to open at launch — who is by then reading the thing they are about to
    enter, which is the part of the beat worth having.
 
    Resolved from the event rather than from `hover`, so a tap works: touch
    never produces the mousemove that would have set it. */
+/* What can be tuned: an announced sector, or a place this device has been.
+   A provisioned mark and an unresolved return have no door to go to. */
+function tunable(c){return !!c&&(c.state==="commissioned"||c.state==="place");}
 cv.addEventListener("click",function(e){
   /* THE BEAT IS NOT A CANCELLABLE TIMER, so a click during a route does
      nothing at all. A FAILED route is the exception: the same click that
@@ -1632,7 +1831,7 @@ cv.addEventListener("click",function(e){
      cannot be tuned the button answers instead: a second click that does
      nothing at all is indistinguishable from a click that missed. */
   if(c&&c===selected){
-    if(c.state==="commissioned"){beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);}
+    if(tunable(c)){beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);}
     else{refuse();}
     return;
   }
@@ -1650,7 +1849,7 @@ var cue=document.getElementById("tuneCue"),cueFor=null,cueW=0,cueH=0,cueX=null,c
 function hideCue(){if(!cue.hidden){cue.hidden=true;}cueFor=null;cueX=cueY=null;}
 function placeCue(){
   var c=selected;
-  if(!c||c.state!=="commissioned"||route||(cam&&cam.kind!=="home")||!(c.sx>-500)){hideCue();return;}
+  if(!tunable(c)||route||(cam&&cam.kind!=="home")||!(c.sx>-500)){hideCue();return;}
   if(cueFor!==c){
     cue.style.setProperty("--cue-rgb",(c.rgb||[192,202,198]).join(","));
     cue.setAttribute("aria-label","Tune to "+c.desig);
@@ -1883,9 +2082,13 @@ function paintReadout(force){
      say so rather than implying they encode or measure something. */
   /* round BEFORE the final wrap, or 359.6° prints as 360° */
   var brg=("00"+(Math.round(((angleOf(c)*180/Math.PI)%360+360)%360)%360)).slice(-3)+"&deg;";
-  var ring=c.ring===null?"<b>UNPLACED</b>":"<b>"+("0"+(c.ring+1)).slice(-2)+"</b> / 05 &middot; DECLARED";
+  /* A PLACE'S RING AND BEARING ARE DERIVED FROM ITS NAME, and the row says
+     so in the slot where an announced sector says DECLARED and OBSERVED:
+     the scan never claims a sector said something it did not. */
+  var place=c.state==="place";
+  var ring=c.ring===null?"<b>UNPLACED</b>":"<b>"+("0"+(c.ring+1)).slice(-2)+"</b> / 05 &middot; "+(place?"DERIVED":"DECLARED");
   var orb=c.ring===null?"":'<span>ORBIT <b>'+fmtPeriod(orbitPeriodMin(c.ring))+'</b></span>';
-  var bearing='<span>BRG <b>'+brg+'</b> &middot; OBSERVED</span>';
+  var bearing='<span>BRG <b>'+brg+'</b> &middot; '+(place?"DERIVED":"OBSERVED")+'</span>';
   if(c.state==="unresolved"){
     render(ACT('<button class="tune" type="button" disabled>[ NOT TUNABLE ]</button>')
       +'<div class="ro-body"><span class="ro-desig" style="color:var(--silence-hair)">&mdash; &mdash; &mdash;</span>'
@@ -1905,13 +2108,47 @@ function paintReadout(force){
      changes word: the facts a visitor was reading a moment ago are the same
      facts in the same place, and nothing new is put in front of somebody
      who is about to leave. */
+  /* A place that does not announce itself has no aperture to print, and
+     says so rather than leaving the slot out: NOT ANNOUNCED is the fact.
+     Never lit, since nothing about it is live. */
+  var kind=place
+    ? '<span>VISITED</span><span>APERTURE <b>NOT ANNOUNCED</b></span>'
+    : '<span>COMMISSIONED'+(c.mine?' &middot; VISITED':'')+'</span><span>APERTURE <b class="lit">'+esc(c.aperture)+'</b></span>';
   render(ACT(route?routeAct():'<button class="tune '+(held?"armed":"pre")+'" id="tuneBtn" type="button">[ TUNE ]</button>')
     +'<div class="ro-body"><span class="ro-desig" style="color:'+own+'">'+esc(c.desig)+'</span>'
-    +'<span class="ro-facts"><span>COMMISSIONED</span><span>APERTURE <b class="lit">'+esc(c.aperture)+'</b></span>'
+    +'<span class="ro-facts">'+kind
     +'<span>RING '+ring+'</span>'+orb+bearing
-    +'<span><b style="color:'+own+'">'+esc(c.addr)+'</b></span></span></div>');
+    +'<span><b style="color:'+own+'">'+esc(c.addr)+'</b></span></span></div>'
+    +keptOpts(c));
   var tb=document.getElementById("tuneBtn");
   if(tb){tb.addEventListener("click",function(){selected=c;beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);});}
+  wireKeptOpts(c);
+}
+/* ── A KEPT PLACE'S TWO OPTIONS ─────────────────────────────────────────
+   OPEN AT LAUNCH is what LOCK became. LOCK was a mode set BEFORE the act it
+   applied to (lock, then tune, then the next visit forwards), which nobody
+   could predict; with places on the map it is a mark on one of them, set
+   while looking at it. One place at most: pressing it on another moves the
+   mark, pressing it again takes it off. It is the same stored key the head
+   script has always read, so the forward itself is untouched.
+
+   FORGET takes this one place off the device, and the place it opened at
+   launch with it. One press: nothing is lost that a tune cannot bring back.
+
+   At the end of the row, quieter than TUNE, which stays the row's verb. They
+   stay drawn (disabled) through a route's beat, because the row must not
+   move when a route starts. */
+function keptOpts(c){
+  if(!c.mine){return "";}
+  var on=c.addr===rememberedHost,off=route?" disabled":"";
+  return '<div class="ro-opts">'
+    +'<button class="ro-opt" id="launchBtn" type="button" aria-pressed="'+on+'"'+off+'>[ OPEN AT LAUNCH ]</button>'
+    +'<button class="ro-opt" id="forgetBtn" type="button"'+off+'>[ FORGET ]</button></div>';
+}
+function wireKeptOpts(c){
+  var lb=document.getElementById("launchBtn"),fb=document.getElementById("forgetBtn");
+  if(lb){lb.addEventListener("click",function(){if(!route){setLaunch(rememberedHost===c.addr?null:c.addr);}});}
+  if(fb){fb.addEventListener("click",function(){if(!route){forgetPlace(c.addr);}});}
 }
 paintReadout();
 
@@ -1987,7 +2224,11 @@ function statusRow(){
   var bad=route.phase==="fail";
   var body=bad
     ? '<span class="bad">NO RESPONSE</span><span>UNREACHABLE, ASLEEP OR MISTYPED</span>'
-      +'<span>FROM HERE THESE ARE THE SAME</span><span>NOTHING WAS REMEMBERED</span>'
+      +'<span>FROM HERE THESE ARE THE SAME</span>'
+      /* A failure never forgets a place, and says so; a place is kept only
+         once its door has answered, so a first attempt that failed kept
+         nothing. */
+      +(places.indexOf(route.host)>=0?'<span>STILL KEPT ON THIS DEVICE</span>':'<span>NOTHING WAS KEPT</span>')
     : '<span>WAITING FOR <b>'+esc(route.label)+'</b> TO ANSWER</span>'
       +'<span>THE SCAN HAS DONE ITS PART</span>';
   return ACT(routeAct())
@@ -2022,10 +2263,10 @@ function focusRouteBtn(){var b=document.getElementById("routeBtn");if(b){b.focus
 
 /* `link` is a pasted URL (the corridor's third shape) and is null for every
    other route, which goes to the host's front door. It is held in `route`
-   and nowhere else — never stored — and LOCK keeps `host`, never `link`. */
+   and nowhere else — never stored — and a place keeps `host`, never `link`. */
 function beginRoute(label,host,hue,aim,c,link){
   clearInterval(routeTimer);routeWaits.forEach(clearTimeout);routeWaits.length=0;
-  var go=link||("https://"+host+"/");
+  var go=link||doorOf(host);
   route={label:label,host:host,hue:hue||null,aim:aim||null,c:c||null,link:link||null,phase:"beat"};
   hideCue();                                   /* under reduced motion no frame would */
   stage.classList.add("routing");
@@ -2049,8 +2290,10 @@ function beginRoute(label,host,hue,aim,c,link){
        to be holding the controls at a tenth of their contrast. */
     if(verdict==="fail"){endDive();stage.classList.remove("routing");setPhase("fail");focusRouteBtn();return;}
     /* "timeout" routes too: an inconclusive probe must not be more
-       obstructive than no probe at all. */
-    if(lockPref){writeStore(STORE_HOST,host);writeStore(STORE_LABEL,label);}
+       obstructive than no probe at all. But only a door that ANSWERED makes
+       a place: the scan cannot see an admission, only that something
+       answered at that origin, and "timeout" is not even that. */
+    if(verdict==="ok"){rememberPlace(host);}
     /* Let go of the probe before asking for the document. A timed-out probe
        is still in flight, still holding a connection to the very host the
        navigation is about to want, and there is no reason to make the two
@@ -2091,6 +2334,9 @@ function clearRoute(){
   stage.classList.remove("routing");
   readout.removeAttribute("aria-live");
   endDive();
+  /* A place kept by the route that just ended is drawn now (STOP after
+     the door answered; rememberPlace held the drawing back). */
+  if(placesDirty){placesDirty=false;syncPlaces();paintKept();}
   paintReadout(true);repaintIfStill();
 }
 /* A BACK PRESS LANDS ON A LIVE PAGE. The head script stands down for a
@@ -2123,6 +2369,10 @@ window.addEventListener("pageshow",function(e){
   if(!e.persisted){return;}
   lastFrame=performance.now();
   mx=-9999;my=-9999;hover=null;
+  /* THE PLACE THAT ROUTE KEPT IS ON THE MAP NOW, and so is anything another
+     tab kept or forgot meanwhile: the thawed page re-reads what is stored. */
+  var h=readStore(STORE_HOST);rememberedHost=validPlaceHost(h)?h:null;
+  placesDirty=false;syncPlaces();paintKept();
   if(route){clearRoute();}else{paintReadout(true);}
 });
 /* ESC clears a FAILURE, not the beat — the beat is not a timer to catch. */
@@ -2166,9 +2416,9 @@ function probe(door,cb){
    from steering the navigation somewhere it was not pointed. The first two
    take no scheme, no path, no credentials and no port; the third takes a
    path because carrying one is its whole job. */
-var SECTOR_DOMAIN="voidline.gg";
-var HOSTNAME_RE=/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
-var LINK_MAX=2048,LOOPBACK_RE=/^(localhost|127\.0\.0\.1)$/;
+/* SECTOR_DOMAIN, HOSTNAME_RE and LOOPBACK_RE are defined with the hosts, at
+   the top: the places this page keeps are held to the same shape. */
+var LINK_MAX=2048;
 /* THE THIRD SHAPE: A LINK, AND THE INVITATION IS WHY IT EXISTS. Someone
    brought in by somebody already inside is handed a link
    (https://<sector>/enter#invite=…), and the sector's door reads the
@@ -2196,7 +2446,7 @@ var LINK_MAX=2048,LOOPBACK_RE=/^(localhost|127\.0\.0\.1)$/;
    invitation can be tried.
 
    NEVER STORED. A link with uses left on it is a capability handed to one
-   person; LOCK keeps the host it pointed at (`host` here is an origin's
+   person; a place keeps the host it pointed at (`host` here is an origin's
    host, port only in the loopback case) and the link itself lives only for
    the length of the route. */
 function resolveLink(t){
@@ -2293,7 +2543,7 @@ function submitCorridor(){
      only the field declining to leave. */
   if(!r){corIn.focus();corIn.select();return;}
   /* THE SCAN IS NOT A SECTOR AND WILL NOT ROUTE TO ITSELF. `uplink` is a
-     designation like any other and resolves here; locked, it would forward
+     designation like any other and resolves here; opened at launch, it would forward
      the scan to the scan on every visit for good. Saying so is safe where
      silence is the rule elsewhere: this is a statement about THIS page, not
      an answer about any sector, so it discloses nothing the address bar
@@ -2321,42 +2571,114 @@ function say(msg){
 corGo.addEventListener("click",submitCorridor);
 corIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submitCorridor();}});
 
-/* ── the remembered sector ──────────────────────────────────────────────
+/* ── WHAT THIS DEVICE KEEPS: places, and the one opened at launch ────────
    Stored on THIS origin, so it is per-device and outside any sector's
-   reach — a sector cannot clear your network-level choice. Reaching the
-   scan at all means the forward did not fire, so if something is remembered
-   the visitor arrived deliberately and is owed a way to undo it: `?scan`
-   without a way to forget leaves you forwarded on every plain visit. */
-var rememberedHost=readStore(STORE_HOST),ctlNote=document.getElementById("ctlNote");
+   reach: a sector cannot read the list, add to it or clear it. Reaching the
+   scan at all means the forward did not fire, so if something is kept the
+   visitor arrived deliberately and is owed a way to undo it: `?scan` without
+   a way to forget leaves you forwarded on every plain visit.
 
-/* ROUTING ALONE MUST NOT CONSCRIPT THE DEVICE. Remembering on any click means
-   one curious look at a sector costs you this page for good: every later
-   visit forwards, and the only way back is a URL nobody told you about. The
-   forward is worth having and it is one control away, but it is not worth
-   taking from someone who never asked for it.
+   ROUTING ALONE MUST NOT CONSCRIPT THE DEVICE, which is still why the
+   forward is opt-in: a tune KEEPS the place (you went there, and the map
+   now shows it), and it never makes it the launch. That takes a press on
+   the place itself.
 
-   NO LOCK ALSO CLEARS WHAT IS STORED. Turning it off while a sector is still
-   remembered would leave the next arrival forwarded by a preference the page
-   says is off — worse than either state honestly. That also collapses the
-   separate FORGET control into this one, which is the whole of it: what
-   happens on your next visit, and one place to change it. */
-function paintLock(){
-  document.querySelectorAll("[data-lock]").forEach(function(o){
-    o.setAttribute("aria-pressed",String((o.dataset.lock==="1")===lockPref));
-  });
-  ctlNote.textContent=!lockPref?"NEXT VISIT LANDS ON THE SCAN"
-    :(rememberedHost?"NEXT VISIT FORWARDS TO "+(readStore(STORE_LABEL)||rememberedHost)
-                    :"NEXT VISIT FORWARDS TO YOUR SECTOR");
+   ON A SHARED SCREEN THE MAP NOW SHOWS WHERE THIS DEVICE HAS BEEN, sealed
+   sectors included, so clearing it is part of the feature: the corner says
+   what is kept and FORGET ALL takes all of it, the launch included, in one
+   press. The corner is ABSENT until something is kept, so a stranger's first
+   run carries one corner fewer; once shown it stays for the visit, so
+   forgetting does not re-lay the stage out from under the press.
+
+   LOCK IS RETIRED. A stored sector carries over as the place opened at
+   launch (the head script reads the same key, unchanged) and becomes a
+   place; LOCK armed with nothing yet chosen is dropped, because that state
+   was the confusing one: a mode waiting for an act. */
+var rememberedHost=null;
+(function(){
+  RETIRED_KEYS.forEach(dropStore);
+  var h=readStore(STORE_HOST);
+  if(h&&!validPlaceHost(h)){dropStore(STORE_HOST);h=null;}  /* the head script refuses it too */
+  if(h){
+    var list=readPlaces();
+    if(list.indexOf(h)<0){list.unshift(h);if(list.length>PLACES_MAX){list.pop();}writePlaces(list);}
+  }
+  rememberedHost=h;
+})();
+var keptEl=document.getElementById("kept"),keptLab=document.getElementById("keptLab"),
+    keptSay=document.getElementById("keptSay"),forgetAllBtn=document.getElementById("forgetAll"),
+    launchClear=document.getElementById("launchClear");
+var keptShown=false,keptMsg=null,keptTold=null,placesDirty=false;
+/* THE CORNER IS ONLY AS BIG AS THE PICTURE LEAVES IT, like the first
+   sentence's. Above the breakpoint it overlays the stage, and at 901x700
+   ring 05 plus a label comes within ~250px of this corner's inner edge, so
+   it is held to ~250 by 80: the label fits that at 24 places, and a name in
+   the note is cut at KEPT_NAME_MAX (the readout prints it whole). Measured
+   in the size sweep (scan CLAUDE.md, "Places you have been"). */
+var KEPT_NAME_MAX=10;
+function cut(s,n){return s.length>n?s.slice(0,n-1)+"…":s;}
+function paintKept(){
+  var n=places.length,launch=rememberedHost;
+  if(n||launch){keptShown=true;}
+  if(!keptShown){return;}
+  var appearing=keptEl.hidden;
+  keptEl.hidden=false;
+  keptLab.textContent="KEPT ON THIS DEVICE"+(n?" · "+n+(n===1?" PLACE":" PLACES"):"");
+  forgetAllBtn.disabled=!n&&!launch;
+  launchClear.hidden=!launch;
+  keptSay.textContent=keptMsg||(launch?"OPENS "+cut(nameOf(launch),KEPT_NAME_MAX)+" AT LAUNCH"
+    :(n?"SELECT ONE TO OPEN IT AT LAUNCH":"NOTHING KEPT · THE SCAN OPENS AT LAUNCH"));
+  if(appearing){resize();}          /* below the breakpoint it is in the stage's flow */
 }
-document.querySelectorAll("[data-lock]").forEach(function(b){
-  b.addEventListener("click",function(){
-    lockPref=b.dataset.lock==="1";
-    writeStore(STORE_LOCK,lockPref?"1":"0");
-    if(!lockPref){dropStore(STORE_HOST);dropStore(STORE_LABEL);rememberedHost=null;}
-    paintLock();repaintIfStill();
-  });
+/* A short-lived line in the corner's note, for an act whose result is
+   otherwise only a mark leaving the map. */
+function tellKept(msg){
+  keptMsg=msg;paintKept();clearTimeout(keptTold);
+  keptTold=setTimeout(function(){keptMsg=null;paintKept();},5000);
+}
+function setLaunch(host){
+  if(host){writeStore(STORE_HOST,host);}else{dropStore(STORE_HOST);}
+  rememberedHost=host||null;
+  var lb=document.getElementById("launchBtn");
+  if(lb&&shownContact){lb.setAttribute("aria-pressed",String(shownContact.addr===rememberedHost));}
+  paintKept();repaintIfStill();
+}
+/* Kept only by the scan, on a route whose door answered (beginRoute). The
+   list is re-read first, so another tab's places are not overwritten. Over
+   the cap the oldest goes, never the place opened at launch. What is DRAWN
+   waits until the route is over (clearRoute, or the page coming back): a
+   mark appearing mid-dive, on a page that is leaving, says nothing useful. */
+function rememberPlace(host){
+  if(!validPlaceHost(host)){return;}
+  var list=readPlaces();
+  if(list.indexOf(host)>=0){return;}
+  list.push(host);
+  while(list.length>PLACES_MAX){list.splice(list[0]===readStore(STORE_HOST)?1:0,1);}
+  writePlaces(list);placesDirty=true;
+}
+function forgetPlace(host){
+  writePlaces(readPlaces().filter(function(h){return h!==host;}));
+  if(rememberedHost===host){setLaunch(null);}
+  var said=nameOf(host);
+  syncPlaces();
+  tellKept("FORGOTTEN · "+cut(said,KEPT_NAME_MAX));
+  paintReadout(true);repaintIfStill();
+}
+forgetAllBtn.addEventListener("click",function(){
+  writePlaces([]);dropStore(STORE_HOST);rememberedHost=null;
+  syncPlaces();paintKept();
+  paintReadout(true);repaintIfStill();
 });
-paintLock();
+launchClear.addEventListener("click",function(){setLaunch(null);});
+/* Another tab kept or forgot something: draw what is stored now. */
+window.addEventListener("storage",function(e){
+  if(e.key!==null&&e.key!==STORE_PLACES&&e.key!==STORE_HOST){return;}
+  var h=readStore(STORE_HOST);rememberedHost=validPlaceHost(h)?h:null;
+  syncPlaces();paintKept();
+  if(!route){paintReadout(true);}
+  repaintIfStill();
+});
+syncPlaces();paintKept();
 
 /* ── WHAT R-77 LEFT ON THIS ORIGIN ──────────────────────────────────────
    Until the address moved, this hostname served R-77, and a browser keeps

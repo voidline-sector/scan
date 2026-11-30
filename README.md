@@ -23,11 +23,14 @@ nothing to hide. If you were handed an address to one, there is a field for it.
 The field resolves an address; it does not search for one, and it will not tell
 you whether a sector exists.
 
-By default nothing is remembered and you land here every time. Set `LOCK`
-before you tune and that sector becomes this device's: every later visit
-forwards straight there, before the page has drawn anything. `NO LOCK` turns
-it off again and forgets what was stored, and `uplink.voidline.gg/?scan`
-always reaches the scan itself without being forwarded.
+A sector you tune to from here is kept on this device, and only here: it
+appears on the map as a place you have been, with a diamond around it, even if
+it never announces itself. Select one and press `OPEN AT LAUNCH`, and every
+later visit forwards straight there, before the page has drawn anything. A
+place's `FORGET` removes it, and `FORGET ALL` in the corner clears everything
+this device keeps. By default nothing opens at launch, and
+`uplink.voidline.gg/?scan` always reaches the scan itself without being
+forwarded.
 
 A sector is named by its **designation** and reached at its **address**, and
 the two are separate: a sovereign sector's name need not resemble where it
@@ -38,13 +41,12 @@ its full hostname, which is taken exactly as given.
 If you were sent a link to a sector (an invitation from someone already
 inside, usually), paste the whole link into the same field: it goes exactly
 where the link says. This is how an invitation is used in the desktop app,
-which has no address bar. With `LOCK` set, only the sector is remembered,
-never the link.
+which has no address bar. Only the sector is kept, never the link.
 
 ## Running it locally
 
 No build step, no dependencies. Serve the directory over HTTP — a `file://`
-origin will not do, because the page stores your last sector:
+origin will not do, because the page keeps the places you have been:
 
 ```bash
 python3 -m http.server 8080
