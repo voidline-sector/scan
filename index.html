@@ -288,9 +288,12 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 
    No pointer events: a drag that starts on the text still pans the map. */
 .about{position:absolute;left:38px;bottom:26px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.about p{margin:0;font-size:12px;letter-spacing:.02em;line-height:1.5}
+/* Balanced, so a short line never strands its last word on a line of its
+   own; it moves words between lines and never adds one, so the measured fit
+   holds. A browser without it wraps as before. */
+.about p{margin:0;font-size:12px;letter-spacing:.02em;line-height:1.5;text-wrap:balance}
 .about .ab-what{color:var(--txt)}
-.about .ab-how{color:var(--txt-2)}
+.about .ab-why,.about .ab-how{color:var(--txt-2)}
 .frame.about-tight .about{display:none}
 /* THE CORRIDOR ADDRESS TAKES THE TOP-LEFT CORNER. At the foot of the page it
    was the last thing anyone found, under a readout that is 96px of nothing
@@ -317,16 +320,16 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    in the row; the layout shows one. The hint is the row's original voice
    and size. */
 .ro-idle{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;max-height:100%;overflow:hidden}
-.ro-first,.ro-first-2{display:none;margin:0;font-size:12px;letter-spacing:.02em;line-height:1.45}
+.ro-first,.ro-first-2,.ro-first-3{display:none;margin:0;font-size:12px;letter-spacing:.02em;line-height:1.45;text-wrap:balance}
 .ro-first{color:var(--txt)}
-.ro-first-2{color:var(--txt-2)}
+.ro-first-2,.ro-first-3{color:var(--txt-2)}
 .ro-hint{font-size:10.5px;letter-spacing:.17em;color:var(--txt-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frame.about-tight .ro-hint{display:none}
-.frame.about-tight .ro-first,.frame.about-tight .ro-first-2{display:block}
+.frame.about-tight .ro-first,.frame.about-tight .ro-first-2,.frame.about-tight .ro-first-3{display:block}
 /* MEASURED, NOT GUESSED: the opening line needs ~944px of viewport to sit
    on one line at 12px, and below that the two sentences take four lines at
    11px, which is what fits the row at its narrowest wide layout, 701px. */
-@media (max-width:960px){.ro-first,.ro-first-2{font-size:11px}}
+@media (max-width:960px){.ro-first,.ro-first-2,.ro-first-3{font-size:11px}}
 /* CENTRED, NOT BASELINED. On a baseline the 26px designation hangs off the
    FIRST line of the facts, so the moment the facts wrapped to two lines the
    name rode up out of line with the button beside it. Centred, the name, the
@@ -490,7 +493,7 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
      the picture no height; the hint gives it the row. */
   .about{display:none}
   .ro-hint{display:none}
-  .ro-first,.ro-first-2{display:block}
+  .ro-first,.ro-first-2,.ro-first-3{display:block}
   /* The projection and the magnification share a row: two rows of segmented
      buttons is most of a phone's spare height. */
   .ctl-view{align-self:flex-start;flex-direction:row-reverse;align-items:center}
@@ -549,9 +552,12 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
   .ro-desig{grid-column:2;grid-row:1;font-size:20px}
   .ro-facts{grid-column:1/-1;grid-row:2}
   .ro-idle{grid-column:1/-1}
-  /* The first sentence fits the phone's fixed row at 11px, not by growing
-     the row. */
-  .ro-first,.ro-first-2{font-size:11px;letter-spacing:.01em}
+  /* THE FIRST-RUN LINES FIT THE PHONE'S FIXED ROW BY LOSING THE MIDDLE ONE,
+     not by growing the row: all three need six or seven lines at 390px and
+     the row holds six. What it is and how people get in are the two a
+     stranger cannot do without; what it does not do to you can wait. */
+  .ro-first,.ro-first-2,.ro-first-3{font-size:11px;letter-spacing:.01em}
+  .ro-first-2{display:none}
 }
 </style>
 </head>
@@ -1758,10 +1764,11 @@ function ACT(btn){return '<div class="ro-act">'+btn+'</div>';}
    vocabulary for somebody who already speaks it, and the desktop app opens
    here at every launch, so for a stranger this IS the first run. These two
    lines are the one place the network speaks plainly to somebody who has
-   never heard of it: what Voidline is, and how anyone gets in. It is not a
-   tutorial (§07's rule is about arriving in a sector, and nobody on the scan
-   is in one), and it is not a roster: it names no sector. How to use a link
-   somebody sent is said under the corridor field, where the link goes.
+   never heard of it: what Voidline is, what it does not do to you, and how
+   people usually get in. It is not a tutorial (§07's rule is about arriving
+   in a sector, and nobody on the scan is in one), and it is not a roster: it
+   names no sector. How to use a link somebody sent is said under the
+   corridor field, where the link goes.
 
    IT LIVES IN THE BOTTOM-LEFT CORNER, where it stays while things are
    selected, and falls back to the readout at rest only where the corner has
@@ -1770,20 +1777,24 @@ function ACT(btn){return '<div class="ro-act">'+btn+'</div>';}
 
    SENTENCE CASE, deliberately the only running text on the page that is not
    set in capitals: it is not the instrument talking. The words are the public
-   drafts' (the pitch's opening line and the listing's first line), not
-   written here, so change them there first.
+   drafts' ("The scan's first-run lines" in the private repo's public-face
+   brief, with the reasons for each word), not written here, so change them
+   there first. "Usually" is load-bearing: an open sector admits a key
+   written at its door, so nobody is always brought.
 
    NO LINK TO voidline.gg YET. That page still dresses as one sector and
    explains nothing, so a link would be a dead end with an arrow on it. It
    joins the corner when that page says what Voidline is. */
-var ABOUT_WHAT="Voidline is voice, video and chat for a group that would rather have its own place than a seat on someone else&rsquo;s platform.",
-    ABOUT_HOW="You need a key to a sector, usually from someone already inside.";
+var ABOUT_WHAT="Voidline is voice, video and chat for private groups.",
+    ABOUT_WHY="No ads, no feed, no algorithm, and no account: who you are is a key you hold.",
+    ABOUT_HOW="Nothing here is searchable. You usually arrive because someone brought you.";
 var aboutEl=document.getElementById("about"),frameEl=document.querySelector(".frame"),
     corridorEl=document.querySelector(".corridor");
-aboutEl.innerHTML='<p class="ab-what">'+ABOUT_WHAT+'</p><p class="ab-how">'+ABOUT_HOW+'</p>';
+aboutEl.innerHTML='<p class="ab-what">'+ABOUT_WHAT+'</p><p class="ab-why">'+ABOUT_WHY+'</p><p class="ab-how">'+ABOUT_HOW+'</p>';
 var IDLE_ROW='<div class="ro-idle">'
   +'<p class="ro-first">'+ABOUT_WHAT+'</p>'
-  +'<p class="ro-first-2">'+ABOUT_HOW+'</p>'
+  +'<p class="ro-first-2">'+ABOUT_WHY+'</p>'
+  +'<p class="ro-first-3">'+ABOUT_HOW+'</p>'
   +'<span class="ro-hint">NO CONTACT RESOLVED &nbsp;&middot;&nbsp; POINT TO RESOLVE &nbsp;&middot;&nbsp; SELECT TO TUNE</span>'
   +'</div>';
 /* DOES THE SENTENCE FIT ITS CORNER WITHOUT COVERING THE CITY? Measured at the

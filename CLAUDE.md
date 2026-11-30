@@ -132,11 +132,26 @@ windows and the two sentences do not fit it.
 
 The desktop app opens here at every launch, so for someone who has never
 heard of Voidline this page IS the first run, and the instrument is written
-entirely in the sector's own vocabulary. So the page carries two plain lines:
-what Voidline is, and how anyone gets in (a key, usually from someone already
-inside). How to use a link somebody sent is said separately, under the
-corridor field, where the link goes (`Sent a link? Paste it here.`).
+entirely in the sector's own vocabulary. So the page carries three plain
+lines (settled with the maintainer 2026-11-29):
 
+> Voidline is voice, video and chat for private groups.
+> No ads, no feed, no algorithm, and no account: who you are is a key you hold.
+> Nothing here is searchable. You usually arrive because someone brought you.
+
+How to use a link somebody sent is said separately, under the corridor field,
+where the link goes (`Sent a link? Paste it here.`).
+
+- **Every word has a reason, and the reasons live with the drafts** ("The
+  scan's first-run lines" in the private repo's public-face brief). The short
+  version: "private groups" means invite-only, never security (Voidline is
+  not end to end encrypted, so nothing near it says secure, encrypted or
+  sealed); "usually" stays because an open sector admits a key written at its
+  door, so nobody is always brought; "nothing here is searchable" rather than
+  "there is no directory", because this page draws the sectors that announce
+  themselves; and no promise that data is "not sold", since a friend's sector
+  is run by the friend. When pocket rooms ship the third line changes, since
+  there will be a way in that needs nobody.
 - **It is not a tutorial.** §07's no-tutorial rule is about arriving *in a
   sector*, and nobody on the scan is in one. It names no sector, so it is not
   a roster either.
@@ -148,25 +163,29 @@ corridor field, where the link goes (`Sent a link? Paste it here.`).
   MEASURES IT.** On a short wide window ring 05 reaches to within ~200px of
   that corner, and a contact orbiting under a paragraph is the "no clickable
   pixel" bug wearing words. So it tries the block wide and short (up to
-  520px, about three lines), then narrow and tall (wholly left of the rim, at
-  least 240px wide, never climbing into the corridor field), against ring 05
-  plus a label's 14px at the home view. When neither clears, `.about-tight`
-  moves the sentence into the readout at rest. Measured 2026-11-29: wide at
-  1920×1080, 1440×900, 1366×768 and the desktop app's default 1280×800;
-  narrow at 1280×680, 1100×800 and 1000×1200; the readout at 1000×800 and
-  901×700. Re-run it when the corner's block or the picture's geometry
-  changes.
+  520px), then narrow and tall (wholly left of the rim, at least 240px wide,
+  never climbing into the corridor field), against ring 05 plus a label's
+  14px at the home view. When neither clears, `.about-tight` moves the lines
+  into the readout at rest. Measured 2026-11-29 with the three lines: wide at
+  1920×1080, 1440×900 and 1231×1190; narrow at 1366×768, the desktop app's
+  default 1280×800, 1280×680, 1100×800 and 1000×1200; the readout at 1000×800
+  and 901×700. Re-run it when the words, the corner's block or the picture's
+  geometry change.
+- **Lines are balanced** (`text-wrap: balance`), so a short line never strands
+  its last word; that moves words between lines and never adds one, so the
+  measured fit holds.
 - **Below the breakpoint the readout carries it**, since there are no corners
-  and the readout's fixed height costs the picture nothing. Its 11px fit was
-  measured from 320px to 900px.
-- **One string, two places.** `ABOUT_WHAT` / `ABOUT_HOW` fill both the corner
-  and the readout, so they cannot drift apart.
+  and the readout's fixed height costs the picture nothing. All three lines
+  fit at 11px from 701px to 900px; below 700px the readout holds six lines and
+  the three need seven, so the middle one (what it does not do to you) goes
+  and the first and third stay. Measured from 320px.
+- **One string, two places.** `ABOUT_WHAT`, `ABOUT_WHY` and `ABOUT_HOW` fill
+  both the corner and the readout, so they cannot drift apart.
 - **Sentence case, the only running text on the page that is not in
   capitals,** on purpose: it is not the instrument talking. The corridor's
   invitation line follows the same rule for the same reason.
-- **The words are the public drafts', not written here** (the pitch's opening
-  line and the store listing's first line, kept in the private repo). Change
-  them there first.
+- **The words are the public drafts', not written here.** Change them there
+  first.
 - **No link to `voidline.gg` yet.** That page still dresses as one sector and
   explains nothing, so a link would be a dead end with an arrow on it. It
   joins the corner when that page says what Voidline is.
