@@ -302,6 +302,15 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    first thing in reading order, and the footer it vacated is gone, which the
    stage gets back. */
 .corridor{position:absolute;top:26px;left:38px;width:min(330px,38%);display:flex;flex-direction:column;gap:7px}
+/* ABOVE THE CANVAS, OR NOTHING IN THE HEAD CAN BE PRESSED. The canvas's
+   wrapper is positioned (it holds the TUNE cue), and positioned boxes paint
+   in source order, so on a wide stage it lay over both head corners, which
+   come first in the source because they come first in reading order: the
+   corridor field and the corner beside it took no clicks at all, and only
+   the keyboard reached them. The foot's corners come after the canvas and
+   were never covered. Below the breakpoint these are in the stage's flow,
+   where z-index does nothing and nothing overlaps. */
+.corridor,.stage-head .ctl{z-index:1}
 .cor-row{display:flex;gap:8px;align-items:stretch}
 /* THE FURNITURE STEPS BACK WHILE THE PAGE IS ROUTING. With no overlay left
    to hold the eye, the dive is the whole event, and a paragraph and a pair

@@ -209,6 +209,16 @@ readout's TUNE answers the click too: quiet (`.pre`) on hover, lit with one
 ring of light (`.armed`) when the selection lands, without re-rendering the
 row (the settle would replay over facts already read).
 
+**THE HEAD CORNERS SIT ABOVE THE CANVAS (`z-index: 1`), AND WITHOUT IT
+NOTHING IN THEM CAN BE PRESSED.** The cue made the canvas's wrapper
+positioned, and positioned boxes paint in source order; the corridor field
+and the corner beside it come first in the source (they come first in
+reading order), so on a wide stage the canvas lay over both and took every
+click, from 2026-11-29 until the fix the next day. Only the keyboard reached
+the field, and the certification notes tell a reviewer to type into it. The
+foot's corners come after the canvas and were never covered. Anything new
+placed over the stage in the head needs the same.
+
 ## The glitch treatment
 
 **GLITCH IS PER-SURFACE, NOT SHARED.** The obvious rule — *display artifacts
