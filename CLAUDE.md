@@ -292,6 +292,8 @@ remembered by the device that went there.
   Measured 2026-11-30 at the ten sizes below with five places and a long host
   at launch (the worst case): it clears ring 05 plus a label by 15px at
   901×700 and by more everywhere else; a typical name clears by 27px there.
+  With the room's door above it, measured again 2026-12-27 at twelve sizes: 10px
+  at 901×700 in the worst case, 18px at 901×900, over 40 from 1000px up.
 - **Another tab's changes arrive** through the `storage` event, and a page
   restored from the back/forward cache re-reads the list.
 
@@ -302,7 +304,7 @@ mode set BEFORE the act it applied to (lock, then tune, then the next visit
 forwards), which nobody could predict. With places on the map it is a mark on
 one of them, set while looking at it: `[ OPEN AT LAUNCH ]` in a kept place's
 readout (lit when on; pressed on another place it moves; pressed again it
-comes off), the brackets and `AT LAUNCH` on the map, and the corner's
+comes off), the same control beside the held mark (below), the brackets and `AT LAUNCH` on the map, and the corner's
 `OPENS R-77 AT LAUNCH` with `[ CLEAR ]`. It is the same stored key the head
 script has always read (`voidline.scan.sector`), so the forward itself did
 not change. On the first load after the change a stored sector carries over
@@ -314,6 +316,18 @@ keeps the place (you went there, and the map shows it), never the launch. An
 invitation pasted in the desktop app therefore no longer opens that sector
 from the next launch by itself; the next launch shows the scan with the place
 on it, one press away.
+
+**IT HANGS UNDER THE MARK'S OWN `[ TUNE ▶ ]` (2026-12-27).** In the readout it
+was at the far end of the page from the sector it is about, and the
+maintainer's friends used the scan for months without learning that it could
+remember theirs. Its check is the map's launch mark, small: brackets, with the
+diamond in them once it is on. Both copies and the corner go through
+`setLaunch()`, so they cannot disagree.
+
+**There it is offered before the first visit too**, which the readout's is not.
+Most people meet the scan once, on the way to their sector, and an offer that
+waits for a second visit is one they never see. This is not LOCK again: LOCK was
+a mode with no object, and this is a mark on the sector being looked at.
 
 ## The glitch treatment
 
@@ -457,8 +471,9 @@ at rest, since a phone opens a link where it was sent.
 
 The desktop app can host a room on somebody's own computer, and come into one a
 friend hosts. Such a room is in no sector, announces nothing and is **never on
-the map**. `[ HOST OR JOIN A ROOM ]`, under the corridor field with the other
-ways in, opens the app's own page for it.
+the map**. `[ HOST OR JOIN A ROOM ]`, at the head of the top-right corner,
+opens the app's own page for it. (It began under the corridor field, on the day
+it was built, where it read as part of the field's own note.)
 
 - **Drawn only when `window.electronAPI.openPocketPage` exists.** That is the
   whole test: a browser, an older app and one without such rooms offer
@@ -470,10 +485,13 @@ ways in, opens the app's own page for it.
   button is drawn the note says where it goes.
 - **The scan never lists such rooms, or the people who host them**, because
   that would hand this page the names of somebody's friends.
-- It is part of the corridor's block, so `fitAbout()` measures the first
-  sentence against it with nothing to keep in step; showing it calls
-  `resize()`. It is only as wide as its words (~200px): that low in the corner
-  a wider one would come under ring 05 on a small window.
+- **It leads its corner** because it is always there where the app has it, and
+  what this device keeps comes and goes under it. That block then starts 45px
+  lower, so with the door above it (`.has-room`) its widest line goes up and
+  the narrow `[ FORGET ALL ]` goes last, or the note runs under ring 05 at
+  901px. Without the door nothing about the corner changed.
+- It works after a route has failed, like everything else in the corners. Only
+  a route still running ignores it.
 
 ## The forward
 
