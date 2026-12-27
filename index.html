@@ -321,6 +321,10 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    where z-index does nothing and nothing overlaps. */
 .corridor,.stage-head .ctl{z-index:1}
 .cor-row{display:flex;gap:8px;align-items:stretch}
+/* The door to a room with no sector: a control of its own under the field, so
+   it stands off from the note, which is the field's. Only as wide as its
+   words, because this far down the corner ring 05 comes close. */
+.cor-room{align-self:flex-start;margin-top:7px}
 /* THE FURNITURE STEPS BACK WHILE THE PAGE IS ROUTING. With no overlay left
    to hold the eye, the dive is the whole event, and a paragraph and a pair
    of segmented controls are not part of it — nobody watching their sector
@@ -657,6 +661,10 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
            to a stranger; the rule it named (an address never comes from the
            URL) is the page's to keep, not the visitor's to know. -->
       <span class="cor-note" id="corridorNote"><span class="cor-invite">Sent a link? Paste it here.</span><br><span class="cor-rule">NOT SEARCHABLE &middot; THE SECTOR ANSWERS OR NOTHING DOES</span></span>
+      <!-- A ROOM ON SOMEBODY'S OWN COMPUTER, which is in no sector and so is
+           nowhere on the map. Drawn only where the desktop app offers the way
+           to it (the script), so a browser never sees it. -->
+      <button class="ctl-btn cor-room" id="roomDoor" type="button" hidden>[ HOST OR JOIN A ROOM ]</button>
     </div>
 
     <!-- WHAT THIS DEVICE KEEPS: the places it has tuned to and the one it
@@ -2536,12 +2544,21 @@ function resolveCorridor(raw){
      somewhere that means nothing by the scan's own convention. */
   return {host:s,label:s,aim:{kind:"none"}};
 }
-var corIn=document.getElementById("corridorInput"),corGo=document.getElementById("corridorGo");
+var corIn=document.getElementById("corridorInput"),corGo=document.getElementById("corridorGo"),
+    roomDoor=document.getElementById("roomDoor");
 function submitCorridor(){
   var r=resolveCorridor(corIn.value);
   /* Malformed input is not an answer about a sector, so it gets no words —
      only the field declining to leave. */
-  if(!r){corIn.focus();corIn.select();return;}
+  if(!r){
+    /* A ROOM'S CODE, though, was meant for the button below, and saying so is
+       about this page and no sector. It never gets further than this: a code
+       is longer than any name can be, so nothing is looked up. */
+    if(!roomDoor.hidden&&/^VL[0-9A-Z]{64,}$/i.test(corIn.value.replace(/\s/g,""))){
+      say("THAT OPENS A ROOM, NOT A SECTOR · PASTE IT UNDER HOST OR JOIN A ROOM");
+    }
+    corIn.focus();corIn.select();return;
+  }
   /* THE SCAN IS NOT A SECTOR AND WILL NOT ROUTE TO ITSELF. `uplink` is a
      designation like any other and resolves here; opened at launch, it would forward
      the scan to the scan on every visit for good. Saying so is safe where
@@ -2570,6 +2587,28 @@ function say(msg){
 }
 corGo.addEventListener("click",submitCorridor);
 corIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submitCorridor();}});
+
+/* ── A ROOM WITH NO SECTOR ───────────────────────────────────────────────
+   The desktop app can host a room on this computer and come into one a friend
+   hosts. That has a page of its own, inside the app, and this is the way to
+   it.
+
+   THE METHOD IS THE WHOLE TEST. An app that carries such rooms offers this
+   page `openPocketPage`; a browser, an older app and one without them offer
+   nothing, and nothing is drawn. Never ask for a version instead.
+
+   IT IS TOLD NOTHING AND IT ANSWERS NOTHING: no address, no code, no name. A
+   code is pasted on that page and never here, because this page is on the
+   public web and a code is a way into somebody's home. */
+(function(){
+  var app=window.electronAPI;
+  if(!app||typeof app.openPocketPage!=="function"){return;}
+  roomDoor.addEventListener("click",function(){
+    if(route){return;}             /* a click during the beat does nothing */
+    app.openPocketPage().catch(function(){});
+  });
+  roomDoor.hidden=false;resize();  /* the corner grew, so the sentence is measured again */
+})();
 
 /* ── WHAT THIS DEVICE KEEPS: places, and the one opened at launch ────────
    Stored on THIS origin, so it is per-device and outside any sector's

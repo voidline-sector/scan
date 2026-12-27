@@ -453,6 +453,28 @@ stranger, and the rule it named (an address never comes from the URL) is the
 page's to keep, not the visitor's to know. Below 620px the note still hides
 at rest, since a phone opens a link where it was sent.
 
+## The door to a room with no sector
+
+The desktop app can host a room on somebody's own computer, and come into one a
+friend hosts. Such a room is in no sector, announces nothing and is **never on
+the map**. `[ HOST OR JOIN A ROOM ]`, under the corridor field with the other
+ways in, opens the app's own page for it.
+
+- **Drawn only when `window.electronAPI.openPocketPage` exists.** That is the
+  whole test: a browser, an older app and one without such rooms offer
+  nothing, and see nothing. Never test a version, and never draw it disabled.
+- **It takes and tells nothing.** A room's code is pasted on the app's page,
+  never here: this page is on the public web, and a code is a way into
+  somebody's home. Pasted into the corridor field it is refused before
+  anything is looked up (it is longer than a name can be), and where the
+  button is drawn the note says where it goes.
+- **The scan never lists such rooms, or the people who host them**, because
+  that would hand this page the names of somebody's friends.
+- It is part of the corridor's block, so `fitAbout()` measures the first
+  sentence against it with nothing to keep in step; showing it calls
+  `resize()`. It is only as wide as its words (~200px): that low in the corner
+  a wider one would come under ring 05 on a small window.
+
 ## The forward
 
 **A remembered sector forwards INSTANTLY**, from an inline `<script>` that is
