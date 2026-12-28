@@ -34,8 +34,12 @@ forwarded.
 
 In the Voidline desktop app, friends whose own rooms you have been let into are
 on the map too, as squares. One that is filled and pulsing has a room open to
-you now. The app knows them and tells the page their names; the page keeps
-none of them, and a browser shows none.
+you now, and `TUNE` takes you to its door. One with a point in the middle still
+opens with the code you came in with tonight. A friend can be forgotten like
+any other place, and the app asks first, because coming back takes a new code
+from them. The app knows them and tells the page their names; the page keeps
+none of them, and a browser shows none. An older version of the app shows
+friends and opens its own page for rooms instead.
 
 A sector is named by its **designation** and reached at its **address**, and
 the two are separate: a sovereign sector's name need not resemble where it

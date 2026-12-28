@@ -288,7 +288,7 @@ remembered by the device that went there.
   readout ends with `[ OPEN AT LAUNCH ]` and `[ FORGET ]` (one press each,
   disabled but still drawn through a route's beat so the row does not move),
   and the top-right corner says what is kept, with `[ FORGET ALL ]` (one
-  press, the launch included). The corner is ABSENT until something is kept,
+  press, the launch included, unless friends go with it: then the app asks). The corner is ABSENT until something is kept,
   so a stranger's first run has one corner fewer, and once shown it stays for
   the visit, so a FORGET ALL does not re-lay the stage under the press.
 - **The corner is held to about 250 by 80px** on a wide stage, because it
@@ -311,15 +311,23 @@ map that is empty for somebody who has friends is a map of the wrong thing.
 **This replaced a rule that said the scan never lists such rooms or the people
 who host them**: the maintainer said yes to the names, on the terms below.
 
-- **Only the desktop app knows them**, and it tells this page a name and
-  whether a LIVE room answered (`getPocketFriends`). No id, address or code,
-  so nothing here could be used to come in. **The method is the whole test**:
-  a browser and an older app are asked nothing and draw nothing.
+- **Only the desktop app knows them**, and it tells this page a name, what
+  answered, and a word for each friend (`ref`) that means something to that app
+  alone and only until it closes (`getPocketFriends`). No id, address or code,
+  so nothing here could be used to come in from anywhere else. **Each method is
+  its own test** (`CAN_ASK`, `CAN_VISIT`, `CAN_DROP`), never a version: a
+  browser and an app without them are asked nothing, and an app that can only
+  list its friends gets the older behaviour named in each rule below.
 - **THE NAMES STAY ON THE SCREEN.** Never write one to storage, a log or an
   address. The app keeps the list and is asked again on every visit.
 - **A SQUARE, because everything round here is a sector or a signal.** Hollow
   while no LIVE room answered, filled and pulsing when one did. A friend's
   room is in no sector, so it must never be drawn as one: no dot, no diamond.
+- **HOLLOW WITH A POINT IN THE MIDDLE, and no pulse, is a room that opens with
+  your code**: no LIVE room answered, but one of theirs still takes the code
+  this person came in with tonight (`ROOM OPENS WITH YOUR CODE`). **Never call
+  it DARK.** A host who took them off the list with the room LIVE looks exactly
+  the same, and the word would tell them something nobody said.
 - **NO ANSWER IS ONE ANSWER.** Away, DARK and "took you off their list" look
   the same from here, so the row says `LIVE ROOM NONE ANSWERED`. Never write
   "offline", and never let a sentence guess which it was.
@@ -329,13 +337,28 @@ who host them**: the maintainer said yes to the names, on the terms below.
   side by side, and which is which cannot be known here. They are seated after
   the places, so a friend never moves one, in an order of their names' own,
   because the app lists whoever was met last first.
-- **TUNE opens the app's page for rooms**, where the friend is listed with the
-  way in. It opens at once, so no beat and no dive: there is no wait for one
-  to decorate. A friend with no LIVE room has `[ NO LIVE ROOM ]` in the action
-  slot, disabled, as a provisioned mark has.
-- **No OPEN AT LAUNCH and no FORGET on a friend.** The launch is a sector's
-  address, and a friend's room has none. The list is the app's, so the corner
-  answers a FORGET ALL with `FRIENDS ARE KEPT BY THE APP`.
+- **TUNE GOES TO THAT FRIEND'S DOOR** (`openPocketFriend`, `beginVisit()`):
+  the app finds the room and shows its threshold in this window, and going in
+  is pressed there. The contact dive runs while the app looks and its page
+  loads. **No beat is added** (the dive's own rule: decorate a wait, never make
+  one; on one computer it is a fifth of a second), and there is **no STOP**,
+  because this page asked the browser for nothing it could call off and the app
+  gives up by itself in seconds. A failure is about the attempt, never about
+  the friend: `NO ROOM ANSWERED`, `WHY IS NOT KNOWN FROM HERE`. An app without
+  the method opens its page for rooms instead, at once and with no dive.
+- A friend with nothing to visit has `[ NO LIVE ROOM ]` in the action slot,
+  disabled, as a provisioned mark has.
+- **A FRIEND IS A PLACE YOU HAVE BEEN, AND CAN BE FORGOTTEN AS ONE** (settled
+  with the maintainer 2026-12-27). Friends are counted in the corner's
+  `N PLACES`, have `[ FORGET ]` in their readout, and go with `[ FORGET ALL ]`.
+  **The app asks first, in a box of its own**, and only the app takes anybody
+  off the list: a forgotten sector comes back with a TUNE, and a forgotten
+  friend has to send a new code. FORGET ALL is all or nothing, so a no leaves
+  the sectors too (`NOTHING WAS FORGOTTEN`). An app without the method keeps
+  them: no FORGET, not counted, and the corner answers a FORGET ALL with
+  `FRIENDS ARE KEPT BY THE APP`.
+- **No OPEN AT LAUNCH on a friend.** The launch is a sector's address, and a
+  friend's room has none.
 - **ASKING IS NOT FREE.** It is the one thing here that contacts anybody before
   a press: the app looks for each friend's computer. So it is asked on opening
   and 15 seconds after each answer, never while the page is hidden or a route
@@ -345,12 +368,16 @@ who host them**: the maintainer said yes to the names, on the terms below.
   word, once it has taken 300ms (a friend with no LIVE room takes about two
   seconds to be sure of). Nothing longer fits: `LOOKING FOR FRIENDS` wrapped
   the header at the app's smallest window, 800×600, and moved the picture.
-- **At most 24, LIVE ones first**, so the cap never hides an open room.
+- **At most 24, rooms that can be visited first**, so the cap never hides one.
 - **Walk it with a stand-in**: a page served from this machine is not given the
-  method, so define `window.electronAPI` before the page's scripts run.
+  methods, so define `window.electronAPI` before the page's scripts run. For the
+  real app, answer this page's own address with the working copy over the
+  browser's debugging protocol, so nothing is published to try it.
   Measured 2026-12-28 at ten sizes from 800×600 to 1920×1080, with a 48-letter
-  name: the facts fit the readout's height at every one, a long name is cut at
-  30vw, and the corner clears ring 05 as before (11px at 901×700).
+  name, with FORGET in the row and without: the facts fit the readout's height
+  at every one (by one pixel at 800×600, which is why a row with FORGET does not
+  also say `KEPT BY THE APP`), a long name is cut at 30vw, and the corner clears
+  ring 05 as before (11px at 901×700).
 
 ## Open at launch
 

@@ -1040,37 +1040,46 @@ function syncPlaces(){
    one did. This is the one pulse on the map that was asked for, and the app
    did the asking.
 
+   ONE MORE STATE, WITH A POINT IN THE MIDDLE AND NO PULSE: no LIVE room
+   answered, and a room of theirs still opens to the code this person came
+   with tonight. IT IS NEVER CALLED DARK, because a host who took them off the
+   list with the room LIVE looks the same from here.
+
    NO ANSWER IS ONE ANSWER. Away, DARK and "took you off their list" look the
    same from here, so the page says that no LIVE room answered and never that
    somebody is offline.
 
    THE NAMES STAY ON THE SCREEN. Nothing here is written to storage: the app
    keeps the list and is asked again on every visit. What it hands over is a
-   name and whether a LIVE room answered, so two friends may share a name; they
-   are two marks side by side, and which is which cannot be known here.
+   name, what answered, and in a newer app a word for each friend (`ref`),
+   which means something to that app alone and only until it closes. Two
+   friends may share a name: they are two marks side by side, and without that
+   word which is which cannot be known here.
 
    Ring, bearing and colour are hashed from the name, and the row says DERIVED,
    exactly as for a place. The hash is salted, so a friend called HAVEN is not
    drawn in the direction the corridor field gives a sector called HAVEN. */
 var FRIENDS_MAX=24;
-var friends=[],friendByKey=Object.create(null);
-function makeFriend(name,key){
+var friends=[],friendsSaid=[],friendByKey=Object.create(null);
+function makeFriend(name,n,key,ref){
   var seed="room:"+name,hex=PLACE_HUES[hash(seed+":hue")%PLACE_HUES.length];
-  return {state:"friend",seed:seed,key:key,desig:name,live:false,hue:hex,rgb:rgbOf(hex),
+  return {state:"friend",seed:seed,key:key,ref:ref,desig:name,live:false,code:false,hue:hex,rgb:rgbOf(hex),
           ring:hash(seed+":ring")%RINGS.length,bearing0:(hash(seed)%3600)/10,bearing:0,
-          phase:(hash(key+":p")%1000)/1000,drift:0,period:CADENCE.OPEN,lit:0,sx:-9999,sy:-9999};
+          phase:(hash(n+":"+name+":p")%1000)/1000,drift:0,period:CADENCE.OPEN,lit:0,sx:-9999,sy:-9999};
 }
-/* Draw what the app just said. LIVE ones first, so neither the cap nor a
-   shared name can hide a room that is open. Objects are kept per name, so a
-   selection survives; the readout is written again only when what it says
-   about the friend in it has changed. */
+/* Draw what the app just said. Rooms that can be visited first, so neither the
+   cap nor a shared name can hide one that is open. Objects are kept per
+   friend, so a selection survives; the readout is written again only when what
+   it says about the friend in it has changed. */
 function syncFriends(rows){
   var seen=Object.create(null),keep=[],news=false,i;
-  rows.filter(function(r){return r.live;}).concat(rows.filter(function(r){return !r.live;}))
+  friendsSaid=rows;
+  rows.filter(function(r){return r.live;}).concat(rows.filter(function(r){return !r.live&&r.code;}),
+      rows.filter(function(r){return !r.live&&!r.code;}))
     .slice(0,FRIENDS_MAX).forEach(function(r){
-      var n=seen[r.name]=(seen[r.name]||0)+1,key=n+":"+r.name;
-      var f=friendByKey[key]=friendByKey[key]||makeFriend(r.name,key);
-      if(f.live!==r.live){f.live=r.live;if(f===shownContact){news=true;}}
+      var n=seen[r.name]=(seen[r.name]||0)+1,key=r.ref?"r:"+r.ref:n+":"+r.name;
+      var f=friendByKey[key]=friendByKey[key]||makeFriend(r.name,n,key,r.ref);
+      if(f.live!==r.live||f.code!==r.code){f.live=r.live;f.code=r.code;if(f===shownContact){news=true;}}
       keep.push(f);
     });
   for(i=CONTACTS.length-1;i>=0;i--){
@@ -1082,8 +1091,9 @@ function syncFriends(rows){
     }
   }
   keep.forEach(function(f){if(CONTACTS.indexOf(f)<0){CONTACTS.push(f);}});
-  friends=keep.sort(function(a,b){return a.key<b.key?-1:(a.key>b.key?1:0);});
-  seatAll();
+  friends=keep.sort(function(a,b){
+    return a.desig<b.desig?-1:(a.desig>b.desig?1:(a.key<b.key?-1:(a.key>b.key?1:0)));});
+  seatAll();paintKept();
   if(!route){paintReadout(news);}
   repaintIfStill();
 }
@@ -1790,6 +1800,7 @@ function draw(now){
          through it and it reads as a mark crossed out. */
       ctx.fillStyle=c.live?colorFor(c,a):"#000503";ctx.fillRect(c.sx-5,c.sy-5,10,10);
       if(!c.live){ctx.strokeStyle=colorFor(c,a);ctx.strokeRect(c.sx-5,c.sy-5,10,10);}
+      if(!c.live&&c.code){ctx.fillStyle=colorFor(c,a);ctx.fillRect(c.sx-2,c.sy-2,4,4);}
     }else if(c.state==="provisioned"){
       ctx.beginPath();ctx.arc(c.sx,c.sy,sz,0,Math.PI*2);
       ctx.strokeStyle=colorFor(c,a);ctx.stroke();
@@ -1923,16 +1934,17 @@ cv.addEventListener("mouseleave",function(){mx=-9999;my=-9999;if(hover){hover=nu
    Resolved from the event rather than from `hover`, so a tap works: touch
    never produces the mousemove that would have set it. */
 /* What can be tuned: an announced sector, a place this device has been, or a
-   friend whose LIVE room answered. A provisioned mark, an unresolved return
-   and a friend with no LIVE room have no door to go to. */
-function tunable(c){return !!c&&(c.state==="commissioned"||c.state==="place"||(c.state==="friend"&&c.live));}
+   friend whose room answered. A provisioned mark, an unresolved return and a
+   friend with no room that answered have no door to go to. */
+function tunable(c){return !!c&&(c.state==="commissioned"||c.state==="place"||(c.state==="friend"&&(c.live||c.code)));}
 /* A SECTOR IS ROUTED TO; A FRIEND'S ROOM IS THE APP'S. It has no address this
-   page knows, so a tune opens the app's own page for rooms, where the friend
-   is listed with the way in. It opens at once, so there is no beat and no
-   dive: nothing is waiting that a dive could decorate. */
+   page knows, so the app is asked to go to that friend's door (beginVisit).
+   An app that cannot do that opens its own page for rooms, where the friend is
+   listed with the way in: at once, so with no beat and no dive, because
+   nothing is waiting that a dive could decorate. */
 function tune(c){
   selected=c;
-  if(c.state==="friend"){openRooms();return;}
+  if(c.state==="friend"){if(CAN_VISIT&&c.ref){beginVisit(c);}else{openRooms();}return;}
   beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);
 }
 cv.addEventListener("click",function(e){
@@ -2133,6 +2145,10 @@ function ACT(btn){return '<div class="ro-act">'+btn+'</div>';}
    stranger looking for a button that is not on the page. The test is the
    button's own (A ROOM WITH NO SECTOR, below). */
 var CAN_HOST=!!window.electronAPI&&typeof window.electronAPI.openPocketPage==="function";
+/* The two things a newer app does for a friend on the map: go to their door,
+   and forget them. The same test, each by its own method. */
+var CAN_VISIT=CAN_HOST&&typeof window.electronAPI.openPocketFriend==="function",
+    CAN_DROP=CAN_HOST&&typeof window.electronAPI.forgetPocketFriends==="function";
 var ABOUT_WHAT="Voidline is voice, video and chat for private groups.",
     ABOUT_WHY="No ads, no feed, no algorithm, and no account: who you are is a key you hold.",
     ABOUT_HOW=CAN_HOST?"Host a room, or paste an invite."
@@ -2248,14 +2264,19 @@ function paintReadout(force){
   var own=c.hue||"var(--silence)";
   if(c.state==="friend"){
     /* The fact is what answered, never where somebody is: see the friends. */
-    render(ACT(c.live?'<button class="tune '+(held?"armed":"pre")+'" id="tuneBtn" type="button">[ TUNE ]</button>'
+    var mayDrop=CAN_DROP&&!!c.ref;
+    render(ACT(route?routeAct():tunable(c)?'<button class="tune '+(held?"armed":"pre")+'" id="tuneBtn" type="button">[ TUNE ]</button>'
         :'<button class="tune" type="button" disabled>[ NO LIVE ROOM ]</button>')
       +'<div class="ro-body"><span class="ro-desig who" style="color:'+own+'">'+esc(c.desig)+'</span>'
       +'<span class="ro-facts"><span>FRIEND &middot; HAS LET YOU IN</span>'
-      +'<span>LIVE ROOM '+(c.live?'<b class="lit">ANSWERED</b>':'<b>NONE ANSWERED</b>')+'</span>'
-      +'<span>RING '+ring+'</span>'+orb+bearing+'<span>KEPT BY THE APP</span></span></div>');
-    var fb=document.getElementById("tuneBtn");
-    if(fb){fb.addEventListener("click",function(){tune(c);});}
+      +(c.code?'<span>ROOM <b class="lit">OPENS WITH YOUR CODE</b></span>'
+        :'<span>LIVE ROOM '+(c.live?'<b class="lit">ANSWERED</b>':'<b>NONE ANSWERED</b>')+'</span>')
+      +'<span>RING '+ring+'</span>'+orb+bearing+(mayDrop?'':'<span>KEPT BY THE APP</span>')+'</span></div>'
+      +(mayDrop?'<div class="ro-opts"><button class="ro-opt" id="forgetBtn" type="button"'
+        +(route||dropping?" disabled":"")+'>[ FORGET ]</button></div>':""));
+    var ft=document.getElementById("tuneBtn"),fo=document.getElementById("forgetBtn");
+    if(ft){ft.addEventListener("click",function(){tune(c);});}
+    if(fo){fo.addEventListener("click",function(){if(!route){dropFriend(c);}});}
     return;
   }
   /* THE ROW DOES NOT MOVE WHEN THE ROUTE STARTS. Only the action slot
@@ -2370,6 +2391,7 @@ function wireRouteBtn(){
       clearRoute();return;
     }
     clearRoute();                                   /* RETRY */
+    if(r.friend){beginVisit(r.c);return;}
     beginRoute(r.label,r.host,r.hue,r.aim,r.c,r.link);
   });
 }
@@ -2378,6 +2400,7 @@ function wireRouteBtn(){
    and the failure message is the longest string on the page. */
 function statusRow(){
   var bad=route.phase==="fail";
+  if(route.friend){return visitRow(bad);}
   var body=bad
     ? '<span class="bad">NO RESPONSE</span><span>UNREACHABLE, ASLEEP OR MISTYPED</span>'
       +'<span>FROM HERE THESE ARE THE SAME</span>'
@@ -2417,21 +2440,69 @@ function corridorRow(){
 }
 function focusRouteBtn(){var b=document.getElementById("routeBtn");if(b){b.focus();}}
 
-/* `link` is a pasted URL (the corridor's third shape) and is null for every
-   other route, which goes to the host's front door. It is held in `route`
-   and nowhere else — never stored — and a place keeps `host`, never `link`. */
-function beginRoute(label,host,hue,aim,c,link){
+/* A friend's room that did not open. What is said is about this attempt, and
+   never about the friend: see "no answer is one answer". */
+var VISIT_FAULT={"not-open":"NO ROOM ANSWERED","offline":"THIS COMPUTER IS ON NO NETWORK"};
+function visitRow(bad){
+  return ACT(routeAct())
+    +'<div class="ro-body"><span class="ro-desig who" style="color:'+(bad?"var(--silence)":route.hue)+'">'+esc(route.label)+'</span>'
+    +'<span class="ro-facts">'+(bad
+      ? '<span class="bad">'+(VISIT_FAULT[route.why]||"THE APP DID NOT ANSWER")+'</span>'
+        +(route.why==="not-open"?'<span>WHY IS NOT KNOWN FROM HERE</span>':'')+'<span>STILL KEPT BY THE APP</span>'
+      : '<span>LOOKING FOR THEIR ROOM</span>')+'</span></div>';
+}
+/* What every route does as it starts, whatever it is a route to. */
+function openRoute(r){
   clearInterval(routeTimer);routeWaits.forEach(clearTimeout);routeWaits.length=0;
-  var go=link||doorOf(host);
-  route={label:label,host:host,hue:hue||null,aim:aim||null,c:c||null,link:link||null,phase:"beat"};
+  route=r;
   hideCue();                                   /* under reduced motion no frame would */
   stage.classList.add("routing");
   /* ANNOUNCED ONLY WHILE A ROUTE RUNS. A permanently live readout would
      read every hover aloud, which is §04's roll call arriving through the
      accessibility tree instead of through the layout. */
   readout.setAttribute("aria-live","polite");
-  endDive();beginDive(aim);
+  endDive();beginDive(r.aim);
   paintReadout(true);
+}
+/* The dive is over the moment the answer says so, so the furniture comes back
+   with it — a failure the visitor has to act on is no time to be holding the
+   controls at a tenth of their contrast. */
+function failRoute(){endDive();stage.classList.remove("routing");setPhase("fail");focusRouteBtn();}
+
+/* ── TO A FRIEND'S DOOR ──────────────────────────────────────────────────
+   The app looks for the room and shows its own page at that door, in this
+   window. GOING IN IS PRESSED THERE, on the threshold every room has: this
+   page brings somebody to a door and can do no more.
+
+   The dive runs for as long as the app looks and its page loads, which is a
+   real wait and usually a short one. NO BEAT IS ADDED to make it longer. And
+   no STOP: this page did not ask the browser for anything it could call off,
+   and the app gives up by itself in a few seconds. */
+function beginVisit(c){
+  if(routing()){return;}
+  var mine={label:c.desig,host:"",hue:c.hue,aim:{kind:"contact",c:c},c:c,link:null,friend:true,why:null,phase:"beat"};
+  openRoute(mine);
+  function failed(why){
+    if(route!==mine||mine.phase==="fail"){return;}
+    routeWaits.forEach(clearTimeout);routeWaits.length=0;
+    /* That is newer than the last look. */
+    if(why==="not-open"){c.live=c.code=false;}
+    mine.why=why;failRoute();
+  }
+  routeWaits.push(setTimeout(function(){if(route===mine){setPhase("waiting");}},2500));
+  routeWaits.push(setTimeout(function(){failed("silent");},VISIT_WAIT_MS));
+  window.electronAPI.openPocketFriend(c.ref).then(function(said){
+    if(said!=="opening"){failed(said||"silent");}
+  },function(){failed("silent");});
+}
+var VISIT_WAIT_MS=15000;
+
+/* `link` is a pasted URL (the corridor's third shape) and is null for every
+   other route, which goes to the host's front door. It is held in `route`
+   and nowhere else — never stored — and a place keeps `host`, never `link`. */
+function beginRoute(label,host,hue,aim,c,link){
+  var go=link||doorOf(host);
+  openRoute({label:label,host:host,hue:hue||null,aim:aim||null,c:c||null,link:link||null,phase:"beat"});
 
   var start=performance.now(),verdict=null;
   /* The probe asks the front door, never the link: the question is whether
@@ -2441,10 +2512,7 @@ function beginRoute(label,host,hue,aim,c,link){
     if(performance.now()-start<BEAT_MS){return;}
     if(verdict===null){return;}              /* beat done, still listening */
     clearInterval(routeTimer);
-    /* The dive is over the moment the probe says so, so the furniture
-       comes back with it — a failure the visitor has to act on is no time
-       to be holding the controls at a tenth of their contrast. */
-    if(verdict==="fail"){endDive();stage.classList.remove("routing");setPhase("fail");focusRouteBtn();return;}
+    if(verdict==="fail"){failRoute();return;}
     /* "timeout" routes too: an inconclusive probe must not be more
        obstructive than no probe at all. But only a door that ANSWERED makes
        a place: the scan cannot see an admission, only that something
@@ -2777,7 +2845,9 @@ function openRooms(){
    ON A SHARED SCREEN THE MAP NOW SHOWS WHERE THIS DEVICE HAS BEEN, sealed
    sectors included, so clearing it is part of the feature: the corner says
    what is kept and FORGET ALL takes all of it, the launch included, in one
-   press. The corner is ABSENT until something is kept, so a stranger's first
+   press. FRIENDS COUNT AS PLACES HERE where the app can forget them too: to
+   the person they are somewhere this computer remembers, whoever holds the
+   list. The corner is ABSENT until something is kept, so a stranger's first
    run carries one corner fewer; once shown it stays for the visit, so
    forgetting does not re-lay the stage out from under the press.
 
@@ -2808,18 +2878,20 @@ var keptShown=false,keptMsg=null,keptTold=null,placesDirty=false;
    in the size sweep (scan CLAUDE.md, "Places you have been"). */
 var KEPT_NAME_MAX=10;
 function cut(s,n){var a=Array.from(s);return a.length>n?a.slice(0,n-1).join("")+"…":s;}
+function droppable(){return CAN_DROP?friendsSaid.filter(function(r){return !!r.ref;}):[];}
 function paintKept(){
-  var n=places.length,launch=rememberedHost;
+  if(!keptEl){return;}                          /* friends can be drawn before this ran */
+  var theirs=droppable().length,n=places.length+theirs,launch=rememberedHost;
   if(n||launch){keptShown=true;}
   paintCueLaunch();
   if(!keptShown){return;}
   var appearing=keptEl.hidden;
   keptEl.hidden=false;document.getElementById("side").hidden=false;
   keptLab.textContent="KEPT ON THIS DEVICE"+(n?" · "+n+(n===1?" PLACE":" PLACES"):"");
-  forgetAllBtn.disabled=!n&&!launch;
+  forgetAllBtn.disabled=dropping||(!n&&!launch);
   launchClear.hidden=!launch;
   keptSay.textContent=keptMsg||(launch?"OPENS "+cut(nameOf(launch),KEPT_NAME_MAX)+" AT LAUNCH"
-    :(n?"SELECT ONE TO OPEN IT AT LAUNCH":"NOTHING KEPT · THE SCAN OPENS AT LAUNCH"));
+    :(places.length?"SELECT ONE TO OPEN IT AT LAUNCH":theirs?"FRIENDS WHO HAVE LET YOU IN":"NOTHING KEPT · THE SCAN OPENS AT LAUNCH"));
   if(appearing){resize();}          /* below the breakpoint it is in the stage's flow */
 }
 /* A short-lived line in the corner's note, for an act whose result is
@@ -2856,13 +2928,46 @@ function forgetPlace(host){
   tellKept("FORGOTTEN · "+cut(said,KEPT_NAME_MAX));
   paintReadout(true);repaintIfStill();
 }
+/* ── FORGETTING A FRIEND IS THE APP'S TO DO, AND IT ASKS FIRST ────────────
+   The list is the app's, and a page on the public web takes nobody off it by
+   itself: the app puts up a box of its own with their names. A sector that was
+   forgotten comes back with a TUNE, and a friend has to send a new code.
+   `then` hears whether they are gone. No deadline: the person takes as long as
+   they like, and the buttons say meanwhile that one question is up. */
+var dropping=false;
+function dropFriends(refs,then){
+  if(dropping||!refs.length){return;}
+  dropping=true;paintKept();paintReadout(true);
+  function done(said){
+    dropping=false;
+    if(said==="forgotten"){
+      syncFriends(friendsSaid.filter(function(r){return refs.indexOf(r.ref)<0;}));
+      then();
+    }else{
+      tellKept(said==="kept"?"NOTHING WAS FORGOTTEN":"NOT FORGOTTEN · TRY AGAIN");
+      lookForFriends();
+    }
+    paintKept();if(!route){paintReadout(true);}
+    repaintIfStill();
+  }
+  window.electronAPI.forgetPocketFriends(refs).then(done,function(){done(null);});
+}
+function dropFriend(c){
+  dropFriends([c.ref],function(){tellKept("FORGOTTEN · "+cut(c.desig,KEPT_NAME_MAX));});
+}
+/* ALL OR NOTHING. With friends on the list the app's question comes first, and
+   a no leaves the sectors where they were as well. */
 forgetAllBtn.addEventListener("click",function(){
-  writePlaces([]);dropStore(STORE_HOST);rememberedHost=null;
-  syncPlaces();
-  /* Friends stay on the map, so the corner says whose they are: the app keeps
-     them and this page cannot take one off its list. */
-  if(friends.length){tellKept("FRIENDS ARE KEPT BY THE APP");}else{paintKept();}
-  paintReadout(true);repaintIfStill();
+  function rest(){
+    writePlaces([]);dropStore(STORE_HOST);rememberedHost=null;
+    syncPlaces();
+    /* An app that cannot forget them leaves them on the map, so the corner
+       says whose they are. */
+    if(friends.length){tellKept("FRIENDS ARE KEPT BY THE APP");}else{keptMsg=null;paintKept();}
+    paintReadout(true);repaintIfStill();
+  }
+  var refs=droppable().map(function(r){return r.ref;});
+  if(refs.length){dropFriends(refs,rest);}else{rest();}
 });
 launchClear.addEventListener("click",function(){setLaunch(null);});
 /* Another tab kept or forgot something: draw what is stored now. */
@@ -2876,7 +2981,7 @@ window.addEventListener("storage",function(e){
 syncPlaces();paintKept();
 
 /* ── ASKING THE APP ABOUT FRIENDS ───────────────────────────────────────
-   Who has let this person in, and which of them has a LIVE room now. A page
+   Who has let this person in, and which of them has a room to visit now. A page
    cannot look for either, so the desktop app does. THE METHOD IS THE WHOLE
    TEST, as for the door above: a browser and an older app are asked nothing
    and draw nothing.
@@ -2901,9 +3006,13 @@ var FRIENDS_AGAIN_MS=15000,FRIENDS_WAIT_MS=10000,FRIENDS_SAY_MS=300;
 var CAN_ASK=CAN_HOST&&typeof window.electronAPI.getPocketFriends==="function";
 var friendsTurn=0,friendsTimer=null,friendsHeard=false,friendsLooking=false,friendsHeld=null;
 function friendRows(said){
-  if(!Array.isArray(said)){return friends.map(function(f){return {name:f.desig,live:false};});}
+  if(!Array.isArray(said)){
+    return friendsSaid.map(function(r){return {name:r.name,ref:r.ref,live:false,code:false};});
+  }
   return said.filter(function(r){return !!r&&typeof r.name==="string"&&!!r.name;})
-    .map(function(r){return {name:r.name,live:r.live===true};});
+    .map(function(r){
+      return {name:r.name,ref:typeof r.ref==="string"&&r.ref?r.ref:null,live:r.live===true,code:r.live!==true&&r.code===true};
+    });
 }
 function lookForFriends(){
   if(!CAN_ASK||document.hidden){return;}
