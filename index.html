@@ -377,6 +377,11 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
    facts and the action all sit on one middle. */
 .ro-body{display:flex;align-items:center;gap:18px;flex:1 1 auto;min-width:0}
 .ro-desig{font-family:var(--stencil);font-weight:800;font-size:26px;letter-spacing:.04em;line-height:1;white-space:nowrap;flex:0 0 auto}
+/* A FRIEND'S NAME IS WHATEVER THEY CALLED THEMSELVES: lower case, any script,
+   up to 48 characters. So a long one is cut before it pushes the facts off
+   the row, and the line is tall enough that the clip does not take the tail
+   off a g. */
+.ro-desig.who{line-height:1.35;letter-spacing:.02em;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
 /* THE FACTS WRAP INSIDE A HEIGHT THAT DOES NOT. §5's rule is that the readout
    must never resize the stage — a growing one re-lays the map out from under
    the pointer that caused it — and "a single non-wrapping line" was how that
@@ -605,7 +610,7 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
            row-gap:7px;column-gap:12px;height:160px}
   .ro-body{display:contents}
   .ro-act{grid-column:1;grid-row:1}
-  .ro-desig{grid-column:2;grid-row:1;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ro-desig,.ro-desig.who{grid-column:2;grid-row:1;font-size:20px;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
   .ro-facts{grid-column:1/-1;grid-row:2}
   .ro-opts{grid-column:1/-1;grid-row:3;flex-direction:row;margin-left:0}
   .ro-idle{grid-column:1/-1}
@@ -973,10 +978,10 @@ function makePlace(host){
           phase:(hash(name+":p")%1000)/1000,drift:0,period:1,lit:0,sx:-9999,sy:-9999,mine:true};
 }
 function arcGap(a,b){var d=Math.abs(norm(a)-norm(b));return d>180?360-d:d;}
-function seatPlaces(list){
+function seat(list){
   var taken={};
   CONTACTS.forEach(function(c){
-    if(c.ring!==null&&c.state!=="place"){(taken[c.ring]=taken[c.ring]||[]).push(c.bearing);}
+    if(c.ring!==null&&c.state!=="place"&&c.state!=="friend"){(taken[c.ring]=taken[c.ring]||[]).push(c.bearing);}
   });
   list.forEach(function(p){
     var t=taken[p.ring]=taken[p.ring]||[],b0=norm(p.bearing0),pick=b0;
@@ -989,6 +994,12 @@ function seatPlaces(list){
     }
     p.bearing=pick;t.push(pick);
   });
+}
+/* Places first, so a friend never moves one; then friends, in an order of
+   their names' own, because the app lists whoever was met last first and a
+   map that rearranged itself after every visit would be no map. */
+function seatAll(){
+  seat(places.filter(function(h){return placeByHost[h];}).map(function(h){return placeByHost[h];}).concat(friends));
 }
 /* Rebuild what is drawn from what is stored. Objects are kept per host, so
    a selection survives a rebuild; a place that is gone takes the selection
@@ -1014,7 +1025,67 @@ function syncPlaces(){
     }
   }
   keep.forEach(function(p){if(CONTACTS.indexOf(p)<0){CONTACTS.push(p);}});
-  seatPlaces(keep);
+  seatAll();
+}
+
+/* ── FRIENDS WHO HAVE LET YOU IN ────────────────────────────────────────
+   The people whose own rooms this person has been let into, from the desktop
+   app, which is the only thing that knows them. They are in the orbit with
+   the sectors because public sectors may stay rare, and a map that is empty
+   for somebody who has friends is a map of the wrong thing.
+
+   A SQUARE, BECAUSE EVERYTHING ROUND HERE IS A SECTOR OR A SIGNAL. A friend's
+   room is on their own computer and in no sector, so it is never drawn as
+   one: hollow while no LIVE room of theirs answered, filled and pulsing when
+   one did. This is the one pulse on the map that was asked for, and the app
+   did the asking.
+
+   NO ANSWER IS ONE ANSWER. Away, DARK and "took you off their list" look the
+   same from here, so the page says that no LIVE room answered and never that
+   somebody is offline.
+
+   THE NAMES STAY ON THE SCREEN. Nothing here is written to storage: the app
+   keeps the list and is asked again on every visit. What it hands over is a
+   name and whether a LIVE room answered, so two friends may share a name; they
+   are two marks side by side, and which is which cannot be known here.
+
+   Ring, bearing and colour are hashed from the name, and the row says DERIVED,
+   exactly as for a place. The hash is salted, so a friend called HAVEN is not
+   drawn in the direction the corridor field gives a sector called HAVEN. */
+var FRIENDS_MAX=24;
+var friends=[],friendByKey=Object.create(null);
+function makeFriend(name,key){
+  var seed="room:"+name,hex=PLACE_HUES[hash(seed+":hue")%PLACE_HUES.length];
+  return {state:"friend",seed:seed,key:key,desig:name,live:false,hue:hex,rgb:rgbOf(hex),
+          ring:hash(seed+":ring")%RINGS.length,bearing0:(hash(seed)%3600)/10,bearing:0,
+          phase:(hash(key+":p")%1000)/1000,drift:0,period:CADENCE.OPEN,lit:0,sx:-9999,sy:-9999};
+}
+/* Draw what the app just said. LIVE ones first, so neither the cap nor a
+   shared name can hide a room that is open. Objects are kept per name, so a
+   selection survives; the readout is written again only when what it says
+   about the friend in it has changed. */
+function syncFriends(rows){
+  var seen=Object.create(null),keep=[],news=false,i;
+  rows.filter(function(r){return r.live;}).concat(rows.filter(function(r){return !r.live;}))
+    .slice(0,FRIENDS_MAX).forEach(function(r){
+      var n=seen[r.name]=(seen[r.name]||0)+1,key=n+":"+r.name;
+      var f=friendByKey[key]=friendByKey[key]||makeFriend(r.name,key);
+      if(f.live!==r.live){f.live=r.live;if(f===shownContact){news=true;}}
+      keep.push(f);
+    });
+  for(i=CONTACTS.length-1;i>=0;i--){
+    var c=CONTACTS[i];
+    if(c.state==="friend"&&keep.indexOf(c)<0){
+      if(selected===c){selected=null;}
+      if(hover===c){hover=null;}
+      delete friendByKey[c.key];CONTACTS.splice(i,1);
+    }
+  }
+  keep.forEach(function(f){if(CONTACTS.indexOf(f)<0){CONTACTS.push(f);}});
+  friends=keep.sort(function(a,b){return a.key<b.key?-1:(a.key>b.key?1:0);});
+  seatAll();
+  if(!route){paintReadout(news);}
+  repaintIfStill();
 }
 
 /* Orbits run on ABSOLUTE time (Date.now/Date.UTC are both UTC-based, so a
@@ -1610,13 +1681,14 @@ function draw(now){
     CONTACTS.forEach(function(c){
       /* A place that does not announce itself emits nothing: its pulse would
          be an aperture nobody told the scan. It holds still (see places). */
-      if(c.state==="place"){c.lit=0;return;}
+      if(c.state==="place"||(c.state==="friend"&&!c.live)){c.lit=0;return;}
       var ang=angleOf(c),dist=rad*radiusOf(c,t);
       var px=X+Math.cos(ang)*dist,py=Y+Math.sin(ang)*dist;
       var p=pulseAt(c,t);
       c.lit=Math.max(0,1-p*5);
-      var reach=c.state==="commissioned"?rad*0.30:(c.state==="provisioned"?rad*0.13:rad*0.09);
-      var strength=c.state==="commissioned"?0.30:(c.state==="provisioned"?0.13:0.09);
+      /* A friend's room reaches less far than a sector: it is one computer. */
+      var reach=c.state==="commissioned"?rad*0.30:(c.state==="friend"?rad*0.18:(c.state==="provisioned"?rad*0.13:rad*0.09));
+      var strength=(c.state==="commissioned"||c.state==="friend")?0.30:(c.state==="provisioned"?0.13:0.09);
       ctx.beginPath();ctx.arc(px,py,4+p*reach,0,Math.PI*2);
       ctx.strokeStyle=colorFor(c,(1-p)*strength);ctx.stroke();
     });
@@ -1660,7 +1732,8 @@ function draw(now){
     c.sx=X+Math.cos(ang)*dist;c.sy=Y+Math.sin(ang)*dist;
     /* A place is a commissioned-sized mark held at a steady brightness, a
        little under a pulse's peak: present and yours, not broadcasting. */
-    var base=c.state==="commissioned"?0.58:(c.state==="place"?0.82:(c.state==="provisioned"?0.28:0.10));
+    var friend=c.state==="friend";
+    var base=(c.state==="commissioned"||(friend&&c.live))?0.58:((c.state==="place"||friend)?0.82:(c.state==="provisioned"?0.28:0.10));
     var a=c.state==="place"?base:Math.min(1,base+c.lit*0.45);
     var sz=(c.state==="commissioned"||c.state==="place")?5:(c.state==="provisioned"?3.4:2.4);
 
@@ -1712,7 +1785,12 @@ function draw(now){
         ctx.stroke();
       });
     }
-    if(c.state==="provisioned"){
+    if(friend){
+      /* The ground is put under a hollow one, or the ring's line runs
+         through it and it reads as a mark crossed out. */
+      ctx.fillStyle=c.live?colorFor(c,a):"#000503";ctx.fillRect(c.sx-5,c.sy-5,10,10);
+      if(!c.live){ctx.strokeStyle=colorFor(c,a);ctx.strokeRect(c.sx-5,c.sy-5,10,10);}
+    }else if(c.state==="provisioned"){
       ctx.beginPath();ctx.arc(c.sx,c.sy,sz,0,Math.PI*2);
       ctx.strokeStyle=colorFor(c,a);ctx.stroke();
     }else{
@@ -1746,7 +1824,7 @@ function draw(now){
        can be a whole host, so on the map it is cut at PLACE_LABEL_MAX (the
        readout prints it in full): a long label centred over a rim contact
        would reach into the corners the size sweep measured. */
-    if(c.state==="commissioned"||c.state==="place"){
+    if(c.state==="commissioned"||c.state==="place"||friend){
       /* THE LABEL IS THE CONSOLE. The overlay that printed a designation
          across the middle of the stage is gone, and the mark has always
          carried its own name — so during a dive that name simply grows with
@@ -1844,9 +1922,19 @@ cv.addEventListener("mouseleave",function(){mx=-9999;my=-9999;if(hover){hover=nu
 
    Resolved from the event rather than from `hover`, so a tap works: touch
    never produces the mousemove that would have set it. */
-/* What can be tuned: an announced sector, or a place this device has been.
-   A provisioned mark and an unresolved return have no door to go to. */
-function tunable(c){return !!c&&(c.state==="commissioned"||c.state==="place");}
+/* What can be tuned: an announced sector, a place this device has been, or a
+   friend whose LIVE room answered. A provisioned mark, an unresolved return
+   and a friend with no LIVE room have no door to go to. */
+function tunable(c){return !!c&&(c.state==="commissioned"||c.state==="place"||(c.state==="friend"&&c.live));}
+/* A SECTOR IS ROUTED TO; A FRIEND'S ROOM IS THE APP'S. It has no address this
+   page knows, so a tune opens the app's own page for rooms, where the friend
+   is listed with the way in. It opens at once, so there is no beat and no
+   dive: nothing is waiting that a dive could decorate. */
+function tune(c){
+  selected=c;
+  if(c.state==="friend"){openRooms();return;}
+  beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);
+}
 cv.addEventListener("click",function(e){
   /* THE BEAT IS NOT A CANCELLABLE TIMER, so a click during a route does
      nothing at all. A FAILED route is the exception: the same click that
@@ -1861,7 +1949,7 @@ cv.addEventListener("click",function(e){
      cannot be tuned the button answers instead: a second click that does
      nothing at all is indistinguishable from a click that missed. */
   if(c&&c===selected){
-    if(tunable(c)){beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);}
+    if(tunable(c)){tune(c);}
     else{refuse();}
     return;
   }
@@ -1870,7 +1958,7 @@ cv.addEventListener("click",function(e){
 });
 /* ── THE TUNE CUE ────────────────────────────────────────────────────────
    The held contact's second step, said beside it as a real button (see the
-   stylesheet for why). Shown for a commissioned contact while it is held and
+   stylesheet for why). Shown for whatever can be tuned while it is held and
    nothing is routing; follows the mark every frame it is drawn, and writes
    the transform only when the rounded position moved. Right of the mark, 30px
    out so it clears the breathing brackets (radius 25) and the label above;
@@ -1880,7 +1968,8 @@ cv.addEventListener("click",function(e){
    OPEN AT LAUNCH IS OFFERED BEFORE THE FIRST VISIT TOO. Most people meet the
    scan once, on the way to their sector, so an offer that waits for a second
    visit is one they never see. It is a mark on the sector being looked at,
-   which is what LOCK was not. */
+   which is what LOCK was not. NOT FOR A FRIEND: the launch is a sector's
+   address, a friend's room has none, and it is often not there. */
 var cue=document.getElementById("cue"),cueTune=document.getElementById("tuneCue"),
     cueLaunch=document.getElementById("cueLaunch"),cueTuneH=0,cueFor=null,cueW=0,cueH=0,cueX=null,cueY=null;
 function hideCue(){if(!cue.hidden){cue.hidden=true;}cueFor=null;cueX=cueY=null;}
@@ -1890,7 +1979,8 @@ function placeCue(){
   if(!tunable(c)||route||(cam&&cam.kind!=="home")||!(c.sx>-500)){hideCue();return;}
   if(cueFor!==c){
     cue.style.setProperty("--cue-rgb",(c.rgb||[192,202,198]).join(","));
-    cueTune.setAttribute("aria-label","Tune to "+c.desig);
+    cueTune.setAttribute("aria-label","Tune to "+c.desig+(c.state==="friend"?"'s room":""));
+    cueLaunch.hidden=c.state==="friend";
     cueLaunch.setAttribute("aria-label","Open "+c.desig+" at launch");
     var fresh=cue.hidden;
     cue.hidden=false;cueW=cue.offsetWidth;cueH=cue.offsetHeight;cueTuneH=cueTune.offsetHeight;
@@ -1910,8 +2000,7 @@ cueLaunch.addEventListener("click",function(){
 cueTune.addEventListener("click",function(){
   var c=cueFor;
   if(!c||route){return;}
-  selected=c;hideCue();
-  beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);
+  tune(c);
 });
 function refuse(){
   var b=readout.querySelector(".tune");
@@ -1970,10 +2059,11 @@ var SETTLE_MS=280;
 var GLYPHS="ABCDEFGHJKLMNPQRSTUVWXYZ0123456789—/\\#·";
 var settleNodes=[],settleUntil=0,settleRaf=0;
 function scrambled(str,k){
-  var n=str.length,out="";
+  /* By character and not by code unit: a friend's name can be in any script. */
+  var ch=Array.from(str),n=ch.length,out="";
   for(var i=0;i<n;i++){
     var hold=((n-i)/n)*0.92;
-    out+=(k>=hold&&str[i]!==" ")?GLYPHS[Math.floor(Math.random()*GLYPHS.length)]:str[i];
+    out+=(k>=hold&&ch[i]!==" ")?GLYPHS[Math.floor(Math.random()*GLYPHS.length)]:ch[i];
   }
   return out;
 }
@@ -2133,13 +2223,14 @@ function paintReadout(force){
      say so rather than implying they encode or measure something. */
   /* round BEFORE the final wrap, or 359.6° prints as 360° */
   var brg=("00"+(Math.round(((angleOf(c)*180/Math.PI)%360+360)%360)%360)).slice(-3)+"&deg;";
-  /* A PLACE'S RING AND BEARING ARE DERIVED FROM ITS NAME, and the row says
-     so in the slot where an announced sector says DECLARED and OBSERVED:
-     the scan never claims a sector said something it did not. */
-  var place=c.state==="place";
-  var ring=c.ring===null?"<b>UNPLACED</b>":"<b>"+("0"+(c.ring+1)).slice(-2)+"</b> / 05 &middot; "+(place?"DERIVED":"DECLARED");
+  /* A PLACE'S RING AND BEARING ARE DERIVED FROM ITS NAME, and so are a
+     friend's, and the row says so in the slot where an announced sector says
+     DECLARED and OBSERVED: the scan never claims a sector said something it
+     did not. */
+  var place=c.state==="place",derived=place||c.state==="friend";
+  var ring=c.ring===null?"<b>UNPLACED</b>":"<b>"+("0"+(c.ring+1)).slice(-2)+"</b> / 05 &middot; "+(derived?"DERIVED":"DECLARED");
   var orb=c.ring===null?"":'<span>ORBIT <b>'+fmtPeriod(orbitPeriodMin(c.ring))+'</b></span>';
-  var bearing='<span>BRG <b>'+brg+'</b> &middot; '+(place?"DERIVED":"OBSERVED")+'</span>';
+  var bearing='<span>BRG <b>'+brg+'</b> &middot; '+(derived?"DERIVED":"OBSERVED")+'</span>';
   if(c.state==="unresolved"){
     render(ACT('<button class="tune" type="button" disabled>[ NOT TUNABLE ]</button>')
       +'<div class="ro-body"><span class="ro-desig" style="color:var(--silence-hair)">&mdash; &mdash; &mdash;</span>'
@@ -2155,6 +2246,18 @@ function paintReadout(force){
     return;
   }
   var own=c.hue||"var(--silence)";
+  if(c.state==="friend"){
+    /* The fact is what answered, never where somebody is: see the friends. */
+    render(ACT(c.live?'<button class="tune '+(held?"armed":"pre")+'" id="tuneBtn" type="button">[ TUNE ]</button>'
+        :'<button class="tune" type="button" disabled>[ NO LIVE ROOM ]</button>')
+      +'<div class="ro-body"><span class="ro-desig who" style="color:'+own+'">'+esc(c.desig)+'</span>'
+      +'<span class="ro-facts"><span>FRIEND &middot; HAS LET YOU IN</span>'
+      +'<span>LIVE ROOM '+(c.live?'<b class="lit">ANSWERED</b>':'<b>NONE ANSWERED</b>')+'</span>'
+      +'<span>RING '+ring+'</span>'+orb+bearing+'<span>KEPT BY THE APP</span></span></div>');
+    var fb=document.getElementById("tuneBtn");
+    if(fb){fb.addEventListener("click",function(){tune(c);});}
+    return;
+  }
   /* THE ROW DOES NOT MOVE WHEN THE ROUTE STARTS. Only the action slot
      changes word: the facts a visitor was reading a moment ago are the same
      facts in the same place, and nothing new is put in front of somebody
@@ -2172,7 +2275,7 @@ function paintReadout(force){
     +'<span><b style="color:'+own+'">'+esc(c.addr)+'</b></span></span></div>'
     +keptOpts(c));
   var tb=document.getElementById("tuneBtn");
-  if(tb){tb.addEventListener("click",function(){selected=c;beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);});}
+  if(tb){tb.addEventListener("click",function(){tune(c);});}
   wireKeptOpts(c);
 }
 /* ── A KEPT PLACE'S TWO OPTIONS ─────────────────────────────────────────
@@ -2234,6 +2337,8 @@ paintReadout();
 var BEAT_MS=1000,PROBE_MS=4000;
 var stage=document.querySelector(".stage");
 var route=null,routeTimer=null,routeWaits=[];
+/* A failed route is over: the page answers again while it says so. */
+function routing(){return !!route&&route.phase!=="fail";}
 
 /* beat    — the contact's own row, action slot reading ROUTING
    waiting — asked and unanswered, 2.5s after the navigation was requested
@@ -2388,6 +2493,7 @@ function clearRoute(){
   /* A place kept by the route that just ended is drawn now (STOP after
      the door answered; rememberPlace held the drawing back). */
   if(placesDirty){placesDirty=false;syncPlaces();paintKept();}
+  if(friendsHeld){var fh=friendsHeld;friendsHeld=null;syncFriends(fh);}
   paintReadout(true);repaintIfStill();
 }
 /* A BACK PRESS LANDS ON A LIVE PAGE. The head script stands down for a
@@ -2425,6 +2531,7 @@ window.addEventListener("pageshow",function(e){
   var h=readStore(STORE_HOST);rememberedHost=validPlaceHost(h)?h:null;
   placesDirty=false;syncPlaces();paintKept();
   if(route){clearRoute();}else{paintReadout(true);}
+  lookForFriends();
 });
 /* ESC clears a FAILURE, not the beat — the beat is not a timer to catch. */
 document.addEventListener("keydown",function(e){
@@ -2643,12 +2750,13 @@ corIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefaul
    IT IS TOLD NOTHING AND IT ANSWERS NOTHING: no address, no code, no name. A
    code is pasted on that page and never here, because this page is on the
    public web and a code is a way into somebody's home. */
+function openRooms(){
+  if(!CAN_HOST||routing()){return;}          /* a click during the beat does nothing */
+  window.electronAPI.openPocketPage().catch(function(){});
+}
 (function(){
   if(!CAN_HOST){return;}
-  roomDoor.addEventListener("click",function(){
-    if(route&&route.phase!=="fail"){return;}  /* a click during the beat does nothing */
-    window.electronAPI.openPocketPage().catch(function(){});
-  });
+  roomDoor.addEventListener("click",openRooms);
   var side=document.getElementById("side");
   roomDoor.hidden=false;side.hidden=false;side.classList.add("has-room");
   resize();                        /* on a narrow stage the corner takes a row */
@@ -2699,7 +2807,7 @@ var keptShown=false,keptMsg=null,keptTold=null,placesDirty=false;
    the note is cut at KEPT_NAME_MAX (the readout prints it whole). Measured
    in the size sweep (scan CLAUDE.md, "Places you have been"). */
 var KEPT_NAME_MAX=10;
-function cut(s,n){return s.length>n?s.slice(0,n-1)+"…":s;}
+function cut(s,n){var a=Array.from(s);return a.length>n?a.slice(0,n-1).join("")+"…":s;}
 function paintKept(){
   var n=places.length,launch=rememberedHost;
   if(n||launch){keptShown=true;}
@@ -2750,7 +2858,10 @@ function forgetPlace(host){
 }
 forgetAllBtn.addEventListener("click",function(){
   writePlaces([]);dropStore(STORE_HOST);rememberedHost=null;
-  syncPlaces();paintKept();
+  syncPlaces();
+  /* Friends stay on the map, so the corner says whose they are: the app keeps
+     them and this page cannot take one off its list. */
+  if(friends.length){tellKept("FRIENDS ARE KEPT BY THE APP");}else{paintKept();}
   paintReadout(true);repaintIfStill();
 });
 launchClear.addEventListener("click",function(){setLaunch(null);});
@@ -2763,6 +2874,56 @@ window.addEventListener("storage",function(e){
   repaintIfStill();
 });
 syncPlaces();paintKept();
+
+/* ── ASKING THE APP ABOUT FRIENDS ───────────────────────────────────────
+   Who has let this person in, and which of them has a LIVE room now. A page
+   cannot look for either, so the desktop app does. THE METHOD IS THE WHOLE
+   TEST, as for the door above: a browser and an older app are asked nothing
+   and draw nothing.
+
+   ASKING IS NOT FREE, and it is the one thing on this page that contacts
+   anybody before a press: the app calls to each friend's computer. So it is
+   asked on opening and then FRIENDS_AGAIN_MS after each answer, because a mark
+   that goes on pulsing after its room has ended is a lie; and never while the
+   page is hidden or a route is running.
+
+   THE FIRST LOOK IS SAID, in the header's own word, because a friend with no
+   LIVE room takes about two seconds to be sure of and nothing on this page
+   should simply appear. It is as short as it is because the app's smallest
+   window has room for no more: a longer word wrapped the header there, and
+   the picture moved while it was said. Somebody with no friends here is
+   answered at once and never sees it. The later looks change marks that are already drawn, so they
+   are silent.
+
+   NO ANSWER AT ALL is held to a deadline and leaves the names as they were
+   with no LIVE room, which is then what is known. */
+var FRIENDS_AGAIN_MS=15000,FRIENDS_WAIT_MS=10000,FRIENDS_SAY_MS=300;
+var CAN_ASK=CAN_HOST&&typeof window.electronAPI.getPocketFriends==="function";
+var friendsTurn=0,friendsTimer=null,friendsHeard=false,friendsLooking=false,friendsHeld=null;
+function friendRows(said){
+  if(!Array.isArray(said)){return friends.map(function(f){return {name:f.desig,live:false};});}
+  return said.filter(function(r){return !!r&&typeof r.name==="string"&&!!r.name;})
+    .map(function(r){return {name:r.name,live:r.live===true};});
+}
+function lookForFriends(){
+  if(!CAN_ASK||document.hidden){return;}
+  clearTimeout(friendsTimer);
+  if(routing()){friendsTimer=setTimeout(lookForFriends,FRIENDS_AGAIN_MS);return;}
+  var mine=++friendsTurn,say=null;
+  function heard(said){
+    if(mine!==friendsTurn){return;}
+    friendsTurn++;clearTimeout(friendsTimer);clearTimeout(say);
+    friendsHeard=true;friendsLooking=false;paintStatus();
+    if(routing()){friendsHeld=friendRows(said);}else{syncFriends(friendRows(said));}
+    friendsTimer=setTimeout(lookForFriends,FRIENDS_AGAIN_MS);
+  }
+  friendsTimer=setTimeout(function(){heard(null);},FRIENDS_WAIT_MS);
+  if(!friendsHeard){
+    say=setTimeout(function(){if(mine===friendsTurn){friendsLooking=true;paintStatus();}},FRIENDS_SAY_MS);
+  }
+  window.electronAPI.getPocketFriends().then(heard,function(){heard(null);});
+}
+document.addEventListener("visibilitychange",lookForFriends);
 
 /* ── WHAT R-77 LEFT ON THIS ORIGIN ──────────────────────────────────────
    Until the address moved, this hostname served R-77, and a browser keeps
@@ -2872,12 +3033,15 @@ resetBtn.addEventListener("click",resetView);
 paintView();
 
 var statusWord=document.getElementById("statusWord");
+function paintStatus(){
+  statusWord.textContent=rate>1?"PROJECTING":(friendsLooking?"FINDING FRIENDS":"LISTENING");
+}
 document.querySelectorAll("[data-rate]").forEach(function(b){
   b.addEventListener("click",function(){
     rate=Number(b.dataset.rate);
     if(rate===1){vClock=Date.now();}
     document.querySelectorAll("[data-rate]").forEach(function(o){o.setAttribute("aria-pressed",String(o===b));});
-    statusWord.textContent=rate>1?"PROJECTING":"LISTENING";
+    paintStatus();
     tick();startLoop();repaintIfStill();
   });
 });
@@ -2894,6 +3058,7 @@ function tick(){
 }
 tick();setInterval(tick,1000);
 startLoop();
+lookForFriends();
 })();
 </script>
 </body>

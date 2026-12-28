@@ -279,6 +279,7 @@ remembered by the device that went there.
   an aperture, and finding one out would mean contacting every place on
   every load. A place holds still at a steady brightness; the only contact
   is the probe a TUNE already makes. Opening the scan contacts no sector.
+  (Friends are asked about, by the desktop app: below.)
 - **The typed dive does not consult the places either.** A designation that
   matches a place you have been flies the same bearing dive as any other
   (the data-file rule, for the same reason).
@@ -300,6 +301,56 @@ remembered by the device that went there.
   at 901×700 in the worst case, 18px at 901×900, over 40 from 1000px up.
 - **Another tab's changes arrive** through the `storage` event, and a page
   restored from the back/forward cache re-reads the list.
+
+## Friends who have let you in
+
+The people whose own rooms this person has been let into are drawn in the
+orbit with the sectors, and a friend with a LIVE room pulses (settled with the
+maintainer 2026-12-27, built 2026-12-28). Public sectors may stay rare, and a
+map that is empty for somebody who has friends is a map of the wrong thing.
+**This replaced a rule that said the scan never lists such rooms or the people
+who host them**: the maintainer said yes to the names, on the terms below.
+
+- **Only the desktop app knows them**, and it tells this page a name and
+  whether a LIVE room answered (`getPocketFriends`). No id, address or code,
+  so nothing here could be used to come in. **The method is the whole test**:
+  a browser and an older app are asked nothing and draw nothing.
+- **THE NAMES STAY ON THE SCREEN.** Never write one to storage, a log or an
+  address. The app keeps the list and is asked again on every visit.
+- **A SQUARE, because everything round here is a sector or a signal.** Hollow
+  while no LIVE room answered, filled and pulsing when one did. A friend's
+  room is in no sector, so it must never be drawn as one: no dot, no diamond.
+- **NO ANSWER IS ONE ANSWER.** Away, DARK and "took you off their list" look
+  the same from here, so the row says `LIVE ROOM NONE ANSWERED`. Never write
+  "offline", and never let a sentence guess which it was.
+- **Ring, bearing and colour come from the name**, salted so that a friend
+  called HAVEN is not drawn where the corridor would point for a sector called
+  HAVEN, and the row says `DERIVED`. Two friends may share a name: two marks
+  side by side, and which is which cannot be known here. They are seated after
+  the places, so a friend never moves one, in an order of their names' own,
+  because the app lists whoever was met last first.
+- **TUNE opens the app's page for rooms**, where the friend is listed with the
+  way in. It opens at once, so no beat and no dive: there is no wait for one
+  to decorate. A friend with no LIVE room has `[ NO LIVE ROOM ]` in the action
+  slot, disabled, as a provisioned mark has.
+- **No OPEN AT LAUNCH and no FORGET on a friend.** The launch is a sector's
+  address, and a friend's room has none. The list is the app's, so the corner
+  answers a FORGET ALL with `FRIENDS ARE KEPT BY THE APP`.
+- **ASKING IS NOT FREE.** It is the one thing here that contacts anybody before
+  a press: the app looks for each friend's computer. So it is asked on opening
+  and 15 seconds after each answer, never while the page is hidden or a route
+  is running. Once per visit was refused, because a room that has ended would
+  go on pulsing.
+- **Only the first look is said**, as `FINDING FRIENDS` in the header's own
+  word, once it has taken 300ms (a friend with no LIVE room takes about two
+  seconds to be sure of). Nothing longer fits: `LOOKING FOR FRIENDS` wrapped
+  the header at the app's smallest window, 800×600, and moved the picture.
+- **At most 24, LIVE ones first**, so the cap never hides an open room.
+- **Walk it with a stand-in**: a page served from this machine is not given the
+  method, so define `window.electronAPI` before the page's scripts run.
+  Measured 2026-12-28 at ten sizes from 800×600 to 1920×1080, with a 48-letter
+  name: the facts fit the readout's height at every one, a long name is cut at
+  30vw, and the corner clears ring 05 as before (11px at 901×700).
 
 ## Open at launch
 
@@ -474,8 +525,9 @@ at rest, since a phone opens a link where it was sent.
 ## The door to a room with no sector
 
 The desktop app can host a room on somebody's own computer, and come into one a
-friend hosts. Such a room is in no sector, announces nothing and is **never on
-the map**. `[ HOST OR JOIN A ROOM ]`, at the head of the top-right corner,
+friend hosts. Such a room is in no sector and announces nothing; what the map
+draws is the friend ("Friends who have let you in", above).
+`[ HOST OR JOIN A ROOM ]`, at the head of the top-right corner,
 opens the app's own page for it. (It began under the corridor field, on the day
 it was built, where it read as part of the field's own note.)
 
@@ -487,8 +539,6 @@ it was built, where it read as part of the field's own note.)
   somebody's home. Pasted into the corridor field it is refused before
   anything is looked up (it is longer than a name can be), and where the
   button is drawn the note says where it goes.
-- **The scan never lists such rooms, or the people who host them**, because
-  that would hand this page the names of somebody's friends.
 - **It leads its corner** because it is always there where the app has it, and
   what this device keeps comes and goes under it. That block then starts 45px
   lower, so with the door above it (`.has-room`) its widest line goes up and

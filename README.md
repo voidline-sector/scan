@@ -32,6 +32,11 @@ this device keeps. By default nothing opens at launch, and
 `uplink.voidline.gg/?scan` always reaches the scan itself without being
 forwarded.
 
+In the Voidline desktop app, friends whose own rooms you have been let into are
+on the map too, as squares. One that is filled and pulsing has a room open to
+you now. The app knows them and tells the page their names; the page keeps
+none of them, and a browser shows none.
+
 A sector is named by its **designation** and reached at its **address**, and
 the two are separate: a sovereign sector's name need not resemble where it
 lives. Typing a bare designation into the corridor field assumes the house
@@ -59,7 +64,7 @@ Then open `http://localhost:8080`.
 Everything is one HTML file, deliberately. The picture is hand-rolled canvas —
 no framework, no charting library, nothing between the page and the paint. The
 only thing outside it is the webfont, in `fonts/`, served from the same place
-as the page: opening the scan contacts nothing else.
+as the page: opening the scan fetches nothing from anywhere else.
 
 Sectors are declared in a data file rather than in code, so adding one is an
 edit rather than a change.
