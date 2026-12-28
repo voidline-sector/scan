@@ -2035,10 +2035,18 @@ function ACT(btn){return '<div class="ro-act">'+btn+'</div>';}
 
    NO LINK TO voidline.gg YET. That page still dresses as one sector and
    explains nothing, so a link would be a dead end with an arrow on it. It
-   joins the corner when that page says what Voidline is. */
+   joins the corner when that page says what Voidline is.
+
+   THE THIRD LINE IS THE WAY IN, so it depends on where the page is open. The
+   desktop app can host a room, which needs nobody's invitation; a browser, a
+   phone and an older app cannot, and there the same words would send a
+   stranger looking for a button that is not on the page. The test is the
+   button's own (A ROOM WITH NO SECTOR, below). */
+var CAN_HOST=!!window.electronAPI&&typeof window.electronAPI.openPocketPage==="function";
 var ABOUT_WHAT="Voidline is voice, video and chat for private groups.",
     ABOUT_WHY="No ads, no feed, no algorithm, and no account: who you are is a key you hold.",
-    ABOUT_HOW="Nothing here is searchable. You usually arrive because someone brought you.";
+    ABOUT_HOW=CAN_HOST?"Host a room, or paste an invite."
+      :"Nothing here is searchable. You usually arrive because someone brought you.";
 var aboutEl=document.getElementById("about"),frameEl=document.querySelector(".frame"),
     corridorEl=document.querySelector(".corridor");
 aboutEl.innerHTML='<p class="ab-what">'+ABOUT_WHAT+'</p><p class="ab-why">'+ABOUT_WHY+'</p><p class="ab-how">'+ABOUT_HOW+'</p>';
@@ -2636,11 +2644,10 @@ corIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefaul
    code is pasted on that page and never here, because this page is on the
    public web and a code is a way into somebody's home. */
 (function(){
-  var app=window.electronAPI;
-  if(!app||typeof app.openPocketPage!=="function"){return;}
+  if(!CAN_HOST){return;}
   roomDoor.addEventListener("click",function(){
     if(route&&route.phase!=="fail"){return;}  /* a click during the beat does nothing */
-    app.openPocketPage().catch(function(){});
+    window.electronAPI.openPocketPage().catch(function(){});
   });
   var side=document.getElementById("side");
   roomDoor.hidden=false;side.hidden=false;side.classList.add("has-room");

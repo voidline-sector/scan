@@ -139,6 +139,11 @@ lines (settled with the maintainer 2026-11-29):
 > No ads, no feed, no algorithm, and no account: who you are is a key you hold.
 > Nothing here is searchable. You usually arrive because someone brought you.
 
+In the desktop app the third line is *Host a room, or paste an invite.*
+instead, because there is a way in there that needs nobody. It is drawn by the
+same test as the button for it (`CAN_HOST`, see `[ HOST OR JOIN A ROOM ]`
+below), so a browser, a phone and an older app never offer what they cannot do.
+
 How to use a link somebody sent is said separately, under the corridor field,
 where the link goes (`Sent a link? Paste it here.`).
 
@@ -150,8 +155,7 @@ where the link goes (`Sent a link? Paste it here.`).
   door, so nobody is always brought; "nothing here is searchable" rather than
   "there is no directory", because this page draws the sectors that announce
   themselves; and no promise that data is "not sold", since a friend's sector
-  is run by the friend. When pocket rooms ship the third line changes, since
-  there will be a way in that needs nobody.
+  is run by the friend.
 - **It is not a tutorial.** §07's no-tutorial rule is about arriving *in a
   sector*, and nobody on the scan is in one. It names no sector, so it is not
   a roster either.
