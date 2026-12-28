@@ -41,6 +41,10 @@ from them. The app knows them and tells the page their names; the page keeps
 none of them, and a browser shows none. An older version of the app shows
 friends and opens its own page for rooms instead.
 
+The desktop app can also open this page over a call. There a choice is pressed
+twice, because it ends the call, and nobody leaves until the other side has
+answered.
+
 A sector is named by its **designation** and reached at its **address**, and
 the two are separate: a sovereign sector's name need not resemble where it
 lives. Typing a bare designation into the corridor field assumes the house

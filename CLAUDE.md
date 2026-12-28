@@ -754,6 +754,50 @@ orbits, emissions and strip all hold still, and everything stays legible.
 type at 0.2 alpha is unreadable. Keep them separate — collapsing them shipped a
 page nobody could read.
 
+## Over a room
+
+The desktop app can lay this page over a call somebody is in, as a page of the
+room's own. Looking around ends nothing; choosing somewhere ends the call, so a
+choice is pressed twice, and the app moves its window only once the other side
+has answered. **Everything here is behind `IN_ROOM`**, and out of a room the
+page is what it was, but for its scrollbar.
+
+- **The test is a method** (`window.electronAPI.leaveRoomFor`), which the app
+  offers to this one view and to no other page. It is asked in the head script,
+  so the page is never painted with the wrong layout. No address, no version,
+  and nothing said about which room: the warning says THIS ROOM.
+- **ARMING IS `chosen()`, AND EVERY WAY OUT GOES THROUGH IT**: a mark, the
+  readout's `[ TUNE ]`, `[ RETRY ]`, the corridor field and
+  `[ HOST OR JOIN A ROOM ]` (not drawn for somebody hosting, whose own room is
+  behind that door). `LEAVES THIS ROOM`, or `ENDS THIS ROOM` for a host, in
+  red; the four seconds are stated and never counted down. A held Enter is one
+  press, because a browser repeats it as a click.
+- **NOTHING LOADS HERE.** `leaveRoomFor` asks the app to move the window, and
+  it may answer `kept`: a host with people inside is asked, and said no. The
+  place is written before asking and put back if nobody left.
+- **A TIMEOUT IS A NO.** Alone, a probe that times out goes ahead, because the
+  sector may only be slow. Here there is a call to lose, so it fails, and the
+  row says `YOU ARE STILL IN YOUR ROOM` first.
+- **THE KEYS GO BACK.** While this page has the keyboard the room's own keys
+  would do nothing, so a letter it has no use for is passed on
+  (`passKeyToRoom`), and never one typed in the field. The app is told while
+  somebody is writing (`setTypingOverRoom`), so a talk key that is also a
+  letter does not open their microphone. A press on the map is not writing.
+  Escape clears what there is to clear, then closes the page. If this
+  page ever gets a letter key of its own, leave it out there, or the room hears
+  it too.
+- **The layout** (`html.in-room`): no header, no 660px floor, no first
+  sentence, which is for somebody who has never heard of Voidline. The clock and
+  `FINDING FRIENDS` take the sentence's corner, or the looking is said nowhere.
+  Up to 900px wide the corners go too, because there they take rows from the
+  picture (at 798 by 588 the map is 394px without them and 275 with).
+- **Being put aside is `document.hidden`**, and a menu of the room's does it for
+  a second. Coming back within 15 seconds of the last answer waits out the rest,
+  so opening menus does not ask everybody's computer again.
+
+**The scrollbar is the page's own everywhere.** Under 660px tall the page
+scrolls, which the desktop app's smallest window is.
+
 ## A host's window controls
 
 **THE HEADER IS THE TITLE BAR WHEN A HOST DRAWS WINDOW CONTROLS OVER THE

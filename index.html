@@ -100,6 +100,15 @@
     }, function () {});
   } catch (e) { /* no service workers here: nothing to rescue */ }
 })();
+
+/* ── OVER A ROOM ──────────────────────────────────────────────────────────
+   The desktop app can lay this page over a call somebody is in. It offers a
+   method there that it offers nowhere else, and that is the whole test: no
+   address, no version, and nothing said about which room it is. Asked here so
+   the page is never painted with the wrong layout. */
+if (window.electronAPI && typeof window.electronAPI.leaveRoomFor === "function") {
+  document.documentElement.className = "in-room";
+}
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -145,6 +154,10 @@
    UA one, so the first element given both would be on screen from the
    first paint. That shipped once; the guard costs nothing. */
 [hidden]{display:none!important}
+/* THE SCROLLBAR IS THE PAGE'S OWN. Under 660px tall the page scrolls, which
+   the desktop app's smallest window is, and the system's grey bar down the
+   side of the picture was the one thing on it nobody had drawn. */
+html{scrollbar-width:thin;scrollbar-color:var(--cyan-lo) var(--ground)}
 body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mono);-webkit-font-smoothing:antialiased}
 .frame{height:100svh;min-height:660px;display:flex;flex-direction:column;background:var(--ground);position:relative}
 
@@ -220,6 +233,13 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 .tune-cue{font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:5px 9px;white-space:nowrap;
           background:var(--ground);border:1px solid rgba(var(--cue-rgb,192,202,198),.6);color:rgba(var(--cue-rgb,192,202,198),.95);cursor:pointer;transition:background .16s}
 .tune-cue:hover,.tune-cue:focus-visible{background:rgba(var(--cue-rgb,192,202,198),.16);outline:none}
+/* ARMED, over a room (`chosen` in the script). The red out-ranks the sector's
+   own colour and the hover, because what it says is about the call. */
+.cue-arm{display:none;font-size:10px;letter-spacing:.12em;padding:5px 9px;white-space:nowrap;background:var(--ground);border:1px solid var(--red);color:var(--red)}
+.cue.arm .cue-arm{display:block}
+.cue.arm .cue-launch{display:none}
+.cue.arm .tune-cue,.cue.arm .tune-cue:hover,.cue.arm .tune-cue:focus-visible{border-color:var(--red);color:var(--red)}
+.cue.arm .tune-cue:hover,.cue.arm .tune-cue:focus-visible{background:linear-gradient(rgba(255,48,48,.16) 0 0),var(--ground)}
 .cue.in{animation:cueIn .22s ease-out}
 @keyframes cueIn{from{opacity:0}to{opacity:1}}
 /* touch-action:none hands every gesture on the canvas to the page instead of
@@ -472,6 +492,9 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
 /* When it is carrying an answer it is not decoration, so it shows at every
    width — including the ones that hide the standing note. */
 .cor-note.say{color:var(--cyan);display:block}
+.cor-note.say.arm{color:var(--red)}
+.cor-go.arm,.cor-go.arm:hover,.cor-go.arm:focus-visible,
+.ctl-btn.arm,.ctl-btn.arm:hover,.ctl-btn.arm:focus-visible{color:var(--red);border-color:var(--red)}
 .seg{display:flex;border:1px solid var(--silence-hair)}
 .seg button{font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:7px 13px;background:none;border:0;color:var(--txt-2);cursor:pointer;transition:color .16s,background .16s}
 .seg button+button{border-left:1px solid var(--silence-hair)}
@@ -624,6 +647,34 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
   .ro-first,.ro-first-2,.ro-first-3{font-size:11px;letter-spacing:.01em}
   .ro-first-2{display:none}
 }
+/* ── OVER A ROOM ──────────────────────────────────────────────────────────
+   The room's own header says what this page is, so its nameplate goes, and with
+   it the height the page insists on: a scan inside a room fits what it is given
+   and never scrolls. The first sentence goes too. It is there for somebody who
+   has never heard of Voidline, and nobody in a call is that person.
+
+   THE HEADER'S OTHER HALF TAKES THE CORNER THE SENTENCE HAD, because two things
+   are said nowhere else: that friends are being looked for, and which time a
+   projection shows. */
+.in-room .bar,.in-room .about,
+.in-room .ro-first,.in-room .ro-first-2,.in-room .ro-first-3{display:none}
+.in-room .frame{min-height:0}
+.in-room .ro-hint{display:block;white-space:normal}
+.in-room .bar-right{position:absolute;left:38px;bottom:26px;margin:0;pointer-events:none;transition:opacity .35s ease}
+.in-room .stage.routing .bar-right{opacity:.10}
+/* WHERE THE CORNERS WOULD TAKE ROWS FROM THE PICTURE, THEY GO. Above the
+   breakpoint they lie over the empty corners of the stage and cost nothing;
+   below it they cost the map most of its width (at 798 by 588, 275px instead
+   of 394). What a place offers is still in its readout, a second look at the
+   whole map is a double-click, and the page out of a room has everything. */
+@media (max-width:900px){
+  .in-room #side,.in-room .stage-foot,.in-room .cor-note:not(.say){display:none}
+  .in-room .stage-head{padding-top:12px}
+  .in-room .corridor{min-width:0}
+  .in-room .cor-in{min-width:90px}
+  .in-room .bar-right{left:20px;bottom:14px}
+  .in-room .bar-right .meta,.in-room .bar-right:not(.says){display:none}
+}
 </style>
 </head>
 <body>
@@ -708,7 +759,7 @@ body{margin:0;background:var(--ground);color:var(--silence);font-family:var(--mo
     <!-- THE TUNE CUE rides beside the held contact (placeCue in the script):
          the second half of "select, then tune" said where the pointer
          already is, as a real button. -->
-    <div class="viz-wrap"><canvas id="viz"></canvas><div class="cue" id="cue" hidden><button class="tune-cue" id="tuneCue" type="button">[ TUNE &#9654; ]</button><button class="cue-launch" id="cueLaunch" type="button" aria-pressed="false"><svg width="15" height="11" viewBox="0 0 15 11" aria-hidden="true"><path d="M3.5.5h-3v10h3M11.5.5h3v10h-3"/><path class="on" d="M7.5 2 11 5.5 7.5 9 4 5.5z"/></svg>OPEN AT LAUNCH</button></div></div>
+    <div class="viz-wrap"><canvas id="viz"></canvas><div class="cue" id="cue" hidden><button class="tune-cue" id="tuneCue" type="button">[ TUNE &#9654; ]</button><button class="cue-launch" id="cueLaunch" type="button" aria-pressed="false"><svg width="15" height="11" viewBox="0 0 15 11" aria-hidden="true"><path d="M3.5.5h-3v10h3M11.5.5h3v10h-3"/><path class="on" d="M7.5 2 11 5.5 7.5 9 4 5.5z"/></svg>OPEN AT LAUNCH</button><span class="cue-arm" id="cueArm"></span></div></div>
     <span class="corner c-tl"></span><span class="corner c-tr"></span>
     <span class="corner c-bl"></span><span class="corner c-br"></span>
 
@@ -1944,8 +1995,65 @@ function tunable(c){return !!c&&(c.state==="commissioned"||c.state==="place"||(c
    nothing is waiting that a dive could decorate. */
 function tune(c){
   selected=c;
-  if(c.state==="friend"){if(CAN_VISIT&&c.ref){beginVisit(c);}else{openRooms();}return;}
-  beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);
+  chosen(c,{label:c.desig,hue:c.hue,who:c.state==="friend"},function(){
+    if(c.state==="friend"){if(CAN_VISIT&&c.ref){beginVisit(c);}else{toRooms();}return;}
+    beginRoute(c.desig,c.addr,c.hue,{kind:"contact",c:c},c);
+  });
+}
+/* ── OVER A ROOM, A CHOICE IS PRESSED TWICE ──────────────────────────────
+   Looking around ends nothing; going somewhere ends the call. So the first
+   press says that, in red, on the thing that was pressed and in the readout,
+   and the second goes. For somebody hosting the room it ENDS it, and says so.
+
+   THE WINDOW IS STATED AND NEVER COUNTED DOWN, as everywhere in a room: a
+   number running out hurries a person who is deciding. It lapses by itself, and
+   Escape or another choice drops it.
+
+   THE CALL IS STILL THERE WHILE THE OTHER SIDE IS ASKED (beginRoute,
+   beginVisit). The page goes nowhere by itself: it asks the app, which moves
+   the window once somebody has answered. Everywhere but over a room `go` runs
+   at once and none of this exists. */
+var ARM_MS=4000,armed=null,armTimer=null;
+function chosen(what,of,go){
+  if(!IN_ROOM){go();return;}
+  if(armed&&armed.what===what){disarm();go();return;}
+  clearTimeout(armTimer);
+  if(route&&route.phase==="fail"){clearRoute();}   /* the row is about this one now */
+  armed={what:what,of:of,go:go};armTimer=setTimeout(disarm,ARM_MS);
+  paintArm();
+}
+function disarm(){
+  if(!armed){return;}
+  clearTimeout(armTimer);armed=null;paintArm();
+}
+function armSays(){return hosting?"ENDS THIS ROOM":"LEAVES THIS ROOM";}
+function armAsks(){return armSays()+" · PRESS AGAIN WITHIN "+ARM_MS/1000+"S TO GO";}
+function paintArm(){
+  var typed=!!armed&&armed.of.typed===true,door=!!armed&&armed.what==="rooms";
+  cue.classList.toggle("arm",!!armed&&armed.what===selected);
+  cueArm.textContent=armSays();
+  cueTune.innerHTML=armed&&armed.what===selected?"[ GO &#9654; ]":"[ TUNE &#9654; ]";
+  cueFor=null;                                  /* measured again: it changed size */
+  corGo.classList.toggle("arm",typed);
+  if(typed){say(armAsks(),true);}else if(corNote.classList.contains("arm")){unsay();}
+  roomDoor.classList.toggle("arm",door);
+  roomDoor.textContent=door?"[ GO · "+armSays()+" ]":"[ HOST OR JOIN A ROOM ]";
+  if(armed){readout.setAttribute("aria-live","polite");}else if(!route){readout.removeAttribute("aria-live");}
+  /* The row is written again under whoever is on it, and the second press may
+     be a key's; after a pointer's it may not, or a talk key on the space bar
+     would be that press. Nothing in the row is news but the red, so nothing
+     settles. */
+  var had=!!readout.querySelector("#tuneBtn:focus-visible");
+  settles=false;paintReadout(true);settles=true;
+  var b=had&&document.getElementById("tuneBtn");
+  if(b){b.focus();}
+  repaintIfStill();
+}
+function armRow(){
+  var of=armed.of;
+  return ACT('<button class="tune bad" id="tuneBtn" type="button">[ GO ]</button>')
+    +'<div class="ro-body">'+(of.label?'<span class="ro-desig'+(of.who?' who':'')+'" style="color:'+(of.hue||"var(--silence)")+'">'+esc(of.label)+'</span>':'')
+    +'<span class="ro-facts"><span class="bad">'+armSays()+'</span><span class="bad">PRESS AGAIN WITHIN '+ARM_MS/1000+'S TO GO</span></span></div>';
 }
 cv.addEventListener("click",function(e){
   /* THE BEAT IS NOT A CANCELLABLE TIMER, so a click during a route does
@@ -1965,6 +2073,7 @@ cv.addEventListener("click",function(e){
     else{refuse();}
     return;
   }
+  disarm();                                    /* another choice drops an armed one */
   selected=c;hover=c;                          /* empty space clears both */
   paintReadout();repaintIfStill();
 });
@@ -1983,7 +2092,7 @@ cv.addEventListener("click",function(e){
    which is what LOCK was not. NOT FOR A FRIEND: the launch is a sector's
    address, a friend's room has none, and it is often not there. */
 var cue=document.getElementById("cue"),cueTune=document.getElementById("tuneCue"),
-    cueLaunch=document.getElementById("cueLaunch"),cueTuneH=0,cueFor=null,cueW=0,cueH=0,cueX=null,cueY=null;
+    cueLaunch=document.getElementById("cueLaunch"),cueArm=document.getElementById("cueArm"),cueTuneH=0,cueFor=null,cueW=0,cueH=0,cueX=null,cueY=null;
 function hideCue(){if(!cue.hidden){cue.hidden=true;}cueFor=null;cueX=cueY=null;}
 function paintCueLaunch(){if(cueFor){cueLaunch.setAttribute("aria-pressed",String(cueFor.addr===rememberedHost));}}
 function placeCue(){
@@ -1991,7 +2100,7 @@ function placeCue(){
   if(!tunable(c)||route||(cam&&cam.kind!=="home")||!(c.sx>-500)){hideCue();return;}
   if(cueFor!==c){
     cue.style.setProperty("--cue-rgb",(c.rgb||[192,202,198]).join(","));
-    cueTune.setAttribute("aria-label","Tune to "+c.desig+(c.state==="friend"?"'s room":""));
+    cueTune.setAttribute("aria-label",(armed&&armed.what===c?armSays()+". Go to ":"Tune to ")+c.desig+(c.state==="friend"?"'s room":""));
     cueLaunch.hidden=c.state==="friend";
     cueLaunch.setAttribute("aria-label","Open "+c.desig+" at launch");
     var fresh=cue.hidden;
@@ -2106,7 +2215,8 @@ function armSettle(){
   if(!settleRaf){settleRaf=requestAnimationFrame(settleFrame);}
 }
 /* One place the row is written, so one place the settle is armed. */
-function render(html){readout.innerHTML=html;armSettle();}
+var settles=true;
+function render(html){readout.innerHTML=html;if(settles){armSettle();}}
 /* THE ACTION LEADS THE ROW. Pinned right it was the furthest thing on the
    page from the contact that summoned it, and on a narrow screen the facts
    ran underneath it and were lost. First in the flow it is where the eye
@@ -2145,6 +2255,10 @@ function ACT(btn){return '<div class="ro-act">'+btn+'</div>';}
    stranger looking for a button that is not on the page. The test is the
    button's own (A ROOM WITH NO SECTOR, below). */
 var CAN_HOST=!!window.electronAPI&&typeof window.electronAPI.openPocketPage==="function";
+/* Over a room somebody is in (the head script's test). Whether that room is one
+   they host is the app's to say, and it is asked once: a room that stops being
+   hosted takes this page with it. */
+var IN_ROOM=document.documentElement.className==="in-room",hosting=false;
 /* The two things a newer app does for a friend on the map: go to their door,
    and forget them. The same test, each by its own method. */
 var CAN_VISIT=CAN_HOST&&typeof window.electronAPI.openPocketFriend==="function",
@@ -2204,6 +2318,14 @@ function paintReadout(force){
      over a diving map, so the row has to be nailed down: while a route runs
      it names what is being routed to and nothing else. `force` is how a
      phase change gets past the cache. */
+  if(armed&&!route){                            /* it holds the row, like a route */
+    if(!force){return;}
+    var a=armed;
+    shownContact=null;shownHeld=false;
+    render(armRow());
+    document.getElementById("tuneBtn").addEventListener("click",function(){if(armed===a){chosen(a.what,a.of,a.go);}});
+    return;
+  }
   var c=route?route.c:(selected||hover);
   var held=!!c&&c===selected&&!route;
   /* The same contact going from hovered to held changes only the button's
@@ -2387,23 +2509,30 @@ function wireRouteBtn(){
          continues. It is not the cancellable timer §06 removed: that one
          stood between you and a decision you had already made, and this
          appears only once the far end has failed to answer. */
+      if(IN_ROOM){window.electronAPI.stayInRoom().catch(function(){});}
       try{window.stop();}catch(e){}
       clearRoute();return;
     }
-    clearRoute();                                   /* RETRY */
-    if(r.friend){beginVisit(r.c);return;}
-    beginRoute(r.label,r.host,r.hue,r.aim,r.c,r.link);
+    clearRoute();                                   /* RETRY, and over a room it asks again */
+    if(r.c){tune(r.c);return;}
+    toAddress(r);
   });
 }
+/* What a failure says first over a room, because it is what anybody there wants
+   to know first. */
+var STILL_HERE=IN_ROOM?'<span><b>YOU ARE STILL IN YOUR ROOM</b></span>':'';
 /* FACTS ON SEPARATE SPANS so a long line wraps inside the fixed height
    rather than running off under the button — one span is nowrap by rule,
    and the failure message is the longest string on the page. */
 function statusRow(){
   var bad=route.phase==="fail";
   if(route.friend){return visitRow(bad);}
-  var body=bad
-    ? '<span class="bad">NO RESPONSE</span><span>UNREACHABLE, ASLEEP OR MISTYPED</span>'
-      +'<span>FROM HERE THESE ARE THE SAME</span>'
+  var body=bad&&route.why==="app"
+    ? '<span class="bad">THE APP DID NOT ANSWER</span>'+STILL_HERE
+    : bad
+    ? '<span class="bad">NO RESPONSE</span>'+STILL_HERE
+      +'<span>UNREACHABLE, ASLEEP OR MISTYPED</span>'
+      +(IN_ROOM?'':'<span>FROM HERE THESE ARE THE SAME</span>')
       /* A failure never forgets a place, and says so; a place is kept only
          once its door has answered, so a first attempt that failed kept
          nothing. */
@@ -2447,7 +2576,7 @@ function visitRow(bad){
   return ACT(routeAct())
     +'<div class="ro-body"><span class="ro-desig who" style="color:'+(bad?"var(--silence)":route.hue)+'">'+esc(route.label)+'</span>'
     +'<span class="ro-facts">'+(bad
-      ? '<span class="bad">'+(VISIT_FAULT[route.why]||"THE APP DID NOT ANSWER")+'</span>'
+      ? '<span class="bad">'+(VISIT_FAULT[route.why]||"THE APP DID NOT ANSWER")+'</span>'+STILL_HERE
         +(route.why==="not-open"?'<span>WHY IS NOT KNOWN FROM HERE</span>':'')+'<span>STILL KEPT BY THE APP</span>'
       : '<span>LOOKING FOR THEIR ROOM</span>')+'</span></div>';
 }
@@ -2485,12 +2614,15 @@ function beginVisit(c){
   function failed(why){
     if(route!==mine||mine.phase==="fail"){return;}
     routeWaits.forEach(clearTimeout);routeWaits.length=0;
+    /* They answered, and the person said no to ending their own room. */
+    if(why==="kept"){clearRoute();return;}
     /* That is newer than the last look. */
     if(why==="not-open"){c.live=c.code=false;}
     mine.why=why;failRoute();
   }
   routeWaits.push(setTimeout(function(){if(route===mine){setPhase("waiting");}},2500));
-  routeWaits.push(setTimeout(function(){failed("silent");},VISIT_WAIT_MS));
+  /* Somebody hosting may be reading the app's question, for as long as they like. */
+  if(!hosting){routeWaits.push(setTimeout(function(){failed("silent");},VISIT_WAIT_MS));}
   window.electronAPI.openPocketFriend(c.ref).then(function(said){
     if(said!=="opening"){failed(said||"silent");}
   },function(){failed("silent");});
@@ -2512,11 +2644,15 @@ function beginRoute(label,host,hue,aim,c,link){
     if(performance.now()-start<BEAT_MS){return;}
     if(verdict===null){return;}              /* beat done, still listening */
     clearInterval(routeTimer);
-    if(verdict==="fail"){failRoute();return;}
     /* "timeout" routes too: an inconclusive probe must not be more
        obstructive than no probe at all. But only a door that ANSWERED makes
        a place: the scan cannot see an admission, only that something
-       answered at that origin, and "timeout" is not even that. */
+       answered at that origin, and "timeout" is not even that.
+
+       OVER A ROOM A TIMEOUT IS NO ANSWER. There is a call to lose there, and
+       it ends only for a door that opened. */
+    if(verdict==="fail"||(IN_ROOM&&verdict!=="ok")){dropProbe();failRoute();return;}
+    var before=readPlaces();
     if(verdict==="ok"){rememberPlace(host);}
     /* Let go of the probe before asking for the document. A timed-out probe
        is still in flight, still holding a connection to the very host the
@@ -2533,6 +2669,7 @@ function beginRoute(label,host,hue,aim,c,link){
        back/forward entry. If that detection ever fails, replace() on the
        forward path still caps the cost at one more Back press instead of a
        trap, which is why the two paths are not the same call. */
+    if(IN_ROOM){leaveFor(go,before);return;}
     location.assign(go);
     /* A LINK LEAVES THE FIELD ONCE IT HAS BEEN FOLLOWED. An invitation is a
        secret with uses left on it, and this document can come back out of
@@ -2541,14 +2678,34 @@ function beginRoute(label,host,hue,aim,c,link){
        the navigation is asked for: a link that did not answer stays put, so
        a typo can be fixed. */
     if(link){corIn.value="";}
-    /* assign() only ASKS. Until the sector's document commits we are still
-       on this page, and a dive that goes on diving into silence reads as a
-       hang rather than as a wait on somebody else. The probe answering is
-       not the same as the door opening — a slow sector, or a service worker
-       of its own thinking it over, lands exactly here. */
-    routeWaits.push(setTimeout(function(){setPhase("waiting");},2500));
-    routeWaits.push(setTimeout(function(){setPhase("stop");},8000));
+    awaitDoor();
   },40);
+}
+/* Asking for a page only ASKS. Until the sector's document commits we are still
+   on this one, and a dive that goes on diving into silence reads as a hang
+   rather than as a wait on somebody else. The probe answering is not the same
+   as the door opening — a slow sector, or a service worker of its own thinking
+   it over, lands exactly here. */
+function awaitDoor(){
+  routeWaits.push(setTimeout(function(){setPhase("waiting");},2500));
+  routeWaits.push(setTimeout(function(){setPhase("stop");},8000));
+}
+/* THE WINDOW IS THE APP'S TO MOVE, over a room: this page is not the one that
+   leaves. Somebody hosting with others inside is asked there first, and a no
+   leaves everything as it was, the places included. The place is written before
+   asking, because a yes takes this page away. */
+function leaveFor(go,before){
+  var mine=route;
+  function stayed(why){
+    writePlaces(before);placesDirty=true;
+    if(route!==mine){return;}
+    if(why==="kept"){clearRoute();return;}
+    mine.why="app";failRoute();
+  }
+  window.electronAPI.leaveRoomFor(go).then(function(said){
+    if(said!=="leaving"){stayed(said);return;}
+    if(route===mine){awaitDoor();}
+  },function(){stayed(null);});
 }
 function clearRoute(){
   /* The selection SURVIVES, so the row falls back to naming what was tried
@@ -2604,9 +2761,57 @@ window.addEventListener("pageshow",function(e){
 /* ESC clears a FAILURE, not the beat — the beat is not a timer to catch. */
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape"){return;}
-  if(route){if(route.phase==="fail"){clearRoute();}return;}
-  if(selected){selected=null;hover=null;paintReadout();repaintIfStill();}
+  if(ownsEscape()){
+    if(route){if(route.phase==="fail"){clearRoute();}}
+    else if(armed){disarm();}
+    else if(selected){selected=null;hover=null;paintReadout();repaintIfStill();}
+    else{corIn.blur();}
+  }
 });
+/* Whether Escape has something to clear here. Over a room it closes the page
+   once it has not, and the field gives up the keyboard before that. */
+function ownsEscape(){return !!route||!!armed||!!selected||(IN_ROOM&&document.activeElement===corIn);}
+
+/* ── THE KEYBOARD, OVER A ROOM ───────────────────────────────────────────
+   While this page has it the room's own keys would do nothing, and M still has
+   to mute. So a key this page has no use for goes back to the room through the
+   app, which knows the few a room can use and drops the rest.
+
+   NEVER ONE TYPED IN A FIELD, and the app is told while somebody is writing in
+   one, so a talk key that is also a letter does not open their microphone. A
+   press on the map is not writing, and there the talk key works.
+
+   ENTER BELONGS TO WHATEVER IS FOCUSED, and to the room only when nothing is.
+   HELD DOWN IT IS ONE PRESS: a browser repeats it as a click each time, which
+   would be the second press of a choice nobody made twice. */
+(function(){
+  if(!IN_ROOM){return;}
+  var app=window.electronAPI,down={};
+  function writing(t){return !!t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||"");}
+  function pass(e,isDown){
+    app.passKeyToRoom({down:isDown,key:e.key,ctrl:e.ctrlKey,shift:e.shiftKey,alt:e.altKey,meta:e.metaKey}).catch(function(){});
+  }
+  /* In the capture phase, so Escape is asked about before it has cleared anything. */
+  window.addEventListener("keydown",function(e){
+    if(e.repeat){if(e.key==="Enter"){e.preventDefault();}return;}
+    if(writing(e.target)){return;}
+    var key=e.key.toUpperCase();
+    if(key==="ESCAPE"?ownsEscape():key==="ENTER"?document.activeElement!==document.body:!/^[A-Z]$/.test(key)){return;}
+    if(e.ctrlKey||e.metaKey){
+      /* The app's own menu has Ctrl+M as "minimise". */
+      if(key!=="M"&&key!=="L"){return;}
+      e.preventDefault();
+    }
+    down[key]=true;pass(e,true);
+  },true);
+  window.addEventListener("keyup",function(e){
+    var key=e.key.toUpperCase();
+    if(down[key]){delete down[key];pass(e,false);}
+  },true);
+  window.addEventListener("blur",function(){down={};});
+  document.addEventListener("focusin",function(e){if(writing(e.target)){app.setTypingOverRoom(true).catch(function(){});}});
+  document.addEventListener("focusout",function(e){if(writing(e.target)){app.setTypingOverRoom(false).catch(function(){});}});
+})();
 
 /* Opaque by design: `no-cors` resolves when the origin answers and rejects
    when it cannot be reached. Crude, but "could not reach it" is the only
@@ -2792,19 +2997,29 @@ function submitCorridor(){
     say("THIS IS THE SCAN · YOU ARE ALREADY HERE");
     corIn.focus();corIn.select();return;
   }
+  if(IN_ROOM&&routing()){return;}               /* the window may be on its way */
   selected=null;
-  beginRoute(r.label,r.host,null,r.aim,null,r.link||null);
+  toAddress(r);
+}
+/* An address that was typed, or the link that was pasted. */
+function toAddress(r){
+  chosen("to "+(r.link||r.host),{label:r.label,typed:true},function(){
+    beginRoute(r.label,r.host,null,r.aim,null,r.link||null);
+  });
 }
 var corNote=document.getElementById("corridorNote"),corSaid=null,corRest=corNote.innerHTML;
-function say(msg){
-  corNote.textContent=msg;corNote.classList.add("say");
+function say(msg,arm){
+  corNote.textContent=msg;corNote.classList.add("say");corNote.classList.toggle("arm",arm===true);
   clearTimeout(corSaid);
-  corSaid=setTimeout(function(){
-    corNote.innerHTML=corRest;corNote.classList.remove("say");
-  },5000);
+  corSaid=setTimeout(unsay,5000);
+}
+function unsay(){
+  clearTimeout(corSaid);
+  corNote.innerHTML=corRest;corNote.classList.remove("say","arm");
 }
 corGo.addEventListener("click",submitCorridor);
-corIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submitCorridor();}});
+corIn.addEventListener("input",disarm);         /* it is another address now */
+corIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(!e.repeat){submitCorridor();}}});
 
 /* ── A ROOM WITH NO SECTOR ───────────────────────────────────────────────
    The desktop app can host a room on this computer and come into one a friend
@@ -2818,16 +3033,22 @@ corIn.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefaul
    IT IS TOLD NOTHING AND IT ANSWERS NOTHING: no address, no code, no name. A
    code is pasted on that page and never here, because this page is on the
    public web and a code is a way into somebody's home. */
+function toRooms(){window.electronAPI.openPocketPage().catch(function(){});}
 function openRooms(){
   if(!CAN_HOST||routing()){return;}          /* a click during the beat does nothing */
-  window.electronAPI.openPocketPage().catch(function(){});
+  chosen("rooms",{},toRooms);
 }
 (function(){
   if(!CAN_HOST){return;}
   roomDoor.addEventListener("click",openRooms);
-  var side=document.getElementById("side");
-  roomDoor.hidden=false;side.hidden=false;side.classList.add("has-room");
-  resize();                        /* on a narrow stage the corner takes a row */
+  function draw(){
+    var side=document.getElementById("side");
+    roomDoor.hidden=false;side.hidden=false;side.classList.add("has-room");
+    resize();                      /* on a narrow stage the corner takes a row */
+  }
+  if(!IN_ROOM){draw();return;}
+  /* Over a room somebody hosts it is not drawn: LEAVE goes there already. */
+  window.electronAPI.isRoomHostedHere().then(function(said){hosting=said===true;if(!hosting){draw();}},draw);
 })();
 
 /* ── WHAT THIS DEVICE KEEPS: places, and the one opened at launch ────────
@@ -2897,6 +3118,8 @@ function paintKept(){
 /* A short-lived line in the corner's note, for an act whose result is
    otherwise only a mark leaving the map. */
 function tellKept(msg){
+  /* Over a small room the corner is not drawn, and the answer still is. */
+  if(IN_ROOM&&mqNarrow.matches){say(msg);}
   keptMsg=msg;paintKept();clearTimeout(keptTold);
   keptTold=setTimeout(function(){keptMsg=null;paintKept();},5000);
 }
@@ -3000,11 +3223,15 @@ syncPlaces();paintKept();
    answered at once and never sees it. The later looks change marks that are already drawn, so they
    are silent.
 
+   OVER A ROOM THE APP HIDES THIS PAGE whenever a menu of the room's opens over
+   it, so coming back is no news there: the look that was out is left to finish,
+   and the next comes when it would have.
+
    NO ANSWER AT ALL is held to a deadline and leaves the names as they were
    with no LIVE room, which is then what is known. */
 var FRIENDS_AGAIN_MS=15000,FRIENDS_WAIT_MS=10000,FRIENDS_SAY_MS=300;
 var CAN_ASK=CAN_HOST&&typeof window.electronAPI.getPocketFriends==="function";
-var friendsTurn=0,friendsTimer=null,friendsHeard=false,friendsLooking=false,friendsHeld=null;
+var friendsTurn=0,friendsTimer=null,friendsHeard=false,friendsLooking=false,friendsHeld=null,friendsOut=false,friendsAt=0;
 function friendRows(said){
   if(!Array.isArray(said)){
     return friendsSaid.map(function(r){return {name:r.name,ref:r.ref,live:false,code:false};});
@@ -3019,9 +3246,11 @@ function lookForFriends(){
   clearTimeout(friendsTimer);
   if(routing()){friendsTimer=setTimeout(lookForFriends,FRIENDS_AGAIN_MS);return;}
   var mine=++friendsTurn,say=null;
+  friendsOut=true;
   function heard(said){
     if(mine!==friendsTurn){return;}
     friendsTurn++;clearTimeout(friendsTimer);clearTimeout(say);
+    friendsOut=false;friendsAt=Date.now();
     friendsHeard=true;friendsLooking=false;paintStatus();
     if(routing()){friendsHeld=friendRows(said);}else{syncFriends(friendRows(said));}
     friendsTimer=setTimeout(lookForFriends,FRIENDS_AGAIN_MS);
@@ -3032,7 +3261,15 @@ function lookForFriends(){
   }
   window.electronAPI.getPocketFriends().then(heard,function(){heard(null);});
 }
-document.addEventListener("visibilitychange",lookForFriends);
+document.addEventListener("visibilitychange",function(){
+  if(IN_ROOM&&(friendsHeard||friendsOut)){
+    if(friendsOut||document.hidden){return;}
+    clearTimeout(friendsTimer);
+    friendsTimer=setTimeout(lookForFriends,Math.max(0,friendsAt+FRIENDS_AGAIN_MS-Date.now()));
+    return;
+  }
+  lookForFriends();
+});
 
 /* ── WHAT R-77 LEFT ON THIS ORIGIN ──────────────────────────────────────
    Until the address moved, this hostname served R-77, and a browser keeps
@@ -3141,19 +3378,25 @@ viewMag=document.getElementById("viewMag");
 resetBtn.addEventListener("click",resetView);
 paintView();
 
-var statusWord=document.getElementById("statusWord");
+var statusWord=document.getElementById("statusWord"),barRight=document.querySelector(".bar-right");
+if(IN_ROOM){stage.appendChild(barRight);}      /* the header is not drawn there */
 function paintStatus(){
+  var busy=rate>1||friendsLooking;
   statusWord.textContent=rate>1?"PROJECTING":(friendsLooking?"FINDING FRIENDS":"LISTENING");
+  barRight.classList.toggle("says",busy);
 }
-document.querySelectorAll("[data-rate]").forEach(function(b){
-  b.addEventListener("click",function(){
-    rate=Number(b.dataset.rate);
-    if(rate===1){vClock=Date.now();}
-    document.querySelectorAll("[data-rate]").forEach(function(o){o.setAttribute("aria-pressed",String(o===b));});
-    paintStatus();
-    tick();startLoop();repaintIfStill();
-  });
-});
+var rates=document.querySelectorAll("[data-rate]");
+function project(r){
+  rate=r;
+  if(rate===1){vClock=Date.now();}
+  rates.forEach(function(o){o.setAttribute("aria-pressed",String(Number(o.dataset.rate)===r));});
+  paintStatus();
+  tick();startLoop();repaintIfStill();
+}
+rates.forEach(function(b){b.addEventListener("click",function(){project(Number(b.dataset.rate));});});
+/* Over a room the control goes when the room gets small, and a projection must
+   not go on without the way to end it. */
+mqNarrow.addEventListener("change",function(){if(IN_ROOM&&mqNarrow.matches&&rate>1){project(1);}});
 function tick(){
   var el=document.getElementById("clock");
   if(rate>1){
